@@ -16,7 +16,7 @@ const U = 80; // 격자 한 칸(px)
 const OX = 44;
 const OY = 214;
 const W = OX * 2 + U * GRID.width;
-const H = OY + 64;
+const H = OY + 78;
 const MAX_DRAW = 1.2; // 그림에서 최대 이동량(칸). 넘으면 잘라서 그림
 
 const px = (x: number) => OX + U * x;
@@ -124,7 +124,7 @@ export default function TrussView({
       >
         {/* 강 */}
         <path
-          d={`M ${px(0) + 14} ${OY + 30} Q ${px(GRID.width / 2)} ${OY + 52} ${px(GRID.width) - 14} ${OY + 30}`}
+          d={`M ${px(0) + 14} ${OY + 50} Q ${px(GRID.width / 2)} ${OY + 72} ${px(GRID.width) - 14} ${OY + 50}`}
           fill="none"
           stroke="var(--water)"
           strokeWidth={3}
@@ -141,15 +141,22 @@ export default function TrussView({
           <path d={`M ${px(GRID.width) - 20} ${py(0) + 30} h 40`} />
         </g>
 
-        {/* 하중 화살표 (위에서 상판을 누름) */}
-        <g stroke="var(--load)" fill="var(--load)">
+        {/* 하중: 상판 점에 매단 추 (처진 모양을 따라 함께 내려감) */}
+        <g>
           {loadNodes.map(([x, , w]) => {
-            const len = 26 + 18 * w;
-            const top = py(0) - 6 - len - 4;
+            const d = disp.m.get(pointKey(x, 0)) ?? { dx: 0, dy: 0 };
+            const cx = px(x + d.dx);
+            const cy = py(d.dy);
+            const s = w === 1 ? 1 : 0.62;
             return (
-              <g key={`load-${x}`} opacity={0.9}>
-                <line x1={px(x)} y1={top} x2={px(x)} y2={py(0) - 12} strokeWidth={2.5} />
-                <path d={`M ${px(x)} ${py(0) - 6} l -6 -9 h 12 z`} stroke="none" />
+              <g key={`load-${x}`}>
+                <line x1={cx} y1={cy} x2={cx} y2={cy + 18} stroke="var(--load)" strokeWidth={1.8} />
+                <path
+                  d={`M ${cx - 9 * s} ${cy + 18} h ${18 * s} l ${4 * s} ${20 * s} h ${-26 * s} z`}
+                  fill="var(--load)"
+                  stroke="var(--ink)"
+                  strokeWidth={1.2}
+                />
               </g>
             );
           })}

@@ -50,7 +50,7 @@ export default function Home() {
         <section className="sheet p-4">
           <TrussView bars={TEMPLATES.pratt.design.bars} loadCase="center" label="예: 스파게티 트러스 교량" />
           <p className="text-sm text-[var(--ink-soft)] mt-2">
-            노란 막대가 스파게티 면, 아래 화살표가 올려놓은 무게예요. 실험을 하면 처진 모양이 빨간 선으로 겹쳐 보여요.
+            노란 막대가 스파게티 면, 상판에 매단 추가 무게예요. 실험을 하면 처진 모양이 빨간 선으로 겹쳐 보여요.
           </p>
         </section>
 
