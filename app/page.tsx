@@ -1,69 +1,92 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { supabaseBrowser } from "@/lib/supabase";
+import TrussView from "@/components/TrussView";
+import { TEMPLATES } from "@/lib/bridge";
+
+const GROUPS = Array.from({ length: 8 }, (_, i) => `${i + 1}모둠`);
 
 export default function Home() {
+  const router = useRouter();
+  const [code, setCode] = useState("");
+  const [label, setLabel] = useState(GROUPS[0]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  async function join(e: React.FormEvent) {
+    e.preventDefault();
+    setErr("");
+    setBusy(true);
+    try {
+      const sb = supabaseBrowser();
+      const { data: s } = await sb.auth.getSession();
+      if (!s.session || !s.session.user.is_anonymous) {
+        if (s.session) await sb.auth.signOut();
+        const { error } = await sb.auth.signInAnonymously();
+        if (error) throw new Error("모둠 접속을 시작하지 못했어요. 선생님께 알려 주세요. (" + error.message + ")");
+      }
+      const { data, error } = await sb.rpc("join_class", { p_code: code.trim(), p_label: label });
+      if (error) throw new Error(error.message.includes("학급 코드") ? "학급 코드를 찾을 수 없어요." : error.message);
+      localStorage.setItem("tbl.group", String(data));
+      router.push("/lab");
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "문제가 생겼어요.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="flex-1 w-full max-w-5xl mx-auto px-5 py-10">
+      <header className="mb-8">
+        <p className="text-sm font-bold tracking-wide text-[var(--ink-soft)]">중학교 기술 · 건설기술 · 3차시</p>
+        <h1 className="text-3xl md:text-4xl font-black mt-1">구조대 브릿지랩</h1>
+        <p className="mt-2 text-lg">같은 재료로 덜 처지는 교량을 만들려면, 막대를 어디에 놓을까?</p>
+      </header>
+
+      <div className="grid md:grid-cols-[1.2fr_1fr] gap-6 items-start">
+        <section className="sheet p-4">
+          <TrussView bars={TEMPLATES.pratt.design.bars} loadCase="center" label="예: 스파게티 트러스 교량" />
+          <p className="text-sm text-[var(--ink-soft)] mt-2">
+            노란 막대가 스파게티 면, 아래 화살표가 올려놓은 무게예요. 실험을 하면 처진 모양이 빨간 선으로 겹쳐 보여요.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        </section>
+
+        <section className="sheet p-5">
+          <h2 className="text-xl font-extrabold mb-3">모둠으로 들어가기</h2>
+          <form onSubmit={join} className="space-y-3">
+            <label className="block">
+              <span className="text-sm font-bold">학급 코드 (선생님께 받은 6자리)</span>
+              <input
+                className="field mt-1 uppercase tracking-[0.3em] text-lg font-bold"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                maxLength={6}
+                placeholder="ABC234"
+                required
+                autoComplete="off"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-bold">우리 모둠</span>
+              <select className="field mt-1" value={label} onChange={(e) => setLabel(e.target.value)}>
+                {GROUPS.map((g) => (
+                  <option key={g}>{g}</option>
+                ))}
+              </select>
+            </label>
+            <p className="text-xs text-[var(--ink-soft)]">이름이나 학번은 쓰지 않아요. 모둠 이름으로만 기록돼요.</p>
+            {err && <p className="note note-warn">{err}</p>}
+            <button className="btn btn-primary w-full" disabled={busy || code.trim().length < 6}>
+              {busy ? "들어가는 중…" : "실험실 들어가기"}
+            </button>
+          </form>
+          <hr className="my-5 border-[var(--line)]" />
+          <Link href="/teacher" className="btn w-full">선생님 화면</Link>
+        </section>
+      </div>
+    </main>
   );
 }

@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 구조대 브릿지랩 · 트러스 교량 가상 실험
 
-## Getting Started
+중학교 2학년 기술 「건설기술」 — 스파게티 트러스 교량 만들기를 대신하는 AI 융합 가상 실험 웹앱입니다.
+(2026 전국 예비교원 AI 융합교육 해커톤, 팀 구조대 교수·학습과정안 기반)
 
-First, run the development server:
+## 수업 흐름
+1. **도입** — 막대 수는 같고 배치만 다른 두 도안 중 덜 처질 쪽에 투표 → 결과 공개
+2. **설계·실험** — 예상(또는 바꿀 위치와 예상 효과)을 먼저 쓰고, 격자에서 막대를 놓고, 같은 조건으로 가상 실험
+3. **비교·AI 질문** — 같은 배율의 처짐 그림·비교 막대를 보고 해석을 먼저 씀 → AI가 질문 하나 → 수용·보류·거부와 이유 기록
+4. **정리** — 최종 도안과 근거, 개인 정리, 가상 실험의 한계
+5. **우리 생각 흐름** — 예상부터 수정까지 시간순 기록 (교사 화면에서도 확인)
 
+## 선생님 사용법 (5분)
+1. `/teacher`에서 가입·로그인 → 학급 만들기 → 6자리 학급 코드를 칠판에 적기
+2. 필요하면 무게 조건, 막대 최대 개수, AI 사용, 처짐 수치 표시, AI 질문 기준을 설정
+3. 학생은 첫 화면에서 학급 코드 + 모둠 선택으로 입장 (이름·학번 입력 없음)
+4. 수업 중 모둠 현황의 "도움 필요" 표시를 보고 먼저 찾아가기
+
+## 해석 모델과 한계
+- 2차원 핀 절점 트러스, 직접 강성법, 선형 탄성, 모든 막대 동일 EA, 왼쪽 핀·오른쪽 롤러 지지
+- 손계산 해와 비교하는 검증 테스트: `tests/solver.test.ts`
+- 이상화된 모델의 **비교 자료**입니다. 접착부 강도, 좌굴, 3차원 효과는 반영하지 않습니다.
+
+## 개발
 ```bash
+npm install
+cp .env.example .env.local   # 값 채우기
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
