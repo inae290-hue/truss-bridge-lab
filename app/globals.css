@@ -93,3 +93,16 @@ textarea.field { min-height: 5.5rem; line-height: 1.55; }
 .seg button + button { border-left: 2px solid var(--ink); }
 
 .hand { font-family: "Nanum Pen Script", "Gaegu", cursive, inherit; }
+
+:root { --road: #d8d0bd; }
+.ladder { display: flex; flex-wrap: wrap; gap: .35rem; }
+.ladder-step { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; font-weight: 700; padding: .2rem .55rem; border-radius: 99px; border: 1.5px solid var(--line); background: var(--paper-2); color: var(--ink-soft); }
+.ladder-icon { display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border-radius: 99px; font-size: .7rem; border: 1.5px solid currentColor; }
+.ladder-pass { color: var(--added); border-color: var(--added); background: #ecf6ef; }
+.ladder-fail { color: var(--deflect); border-color: var(--deflect); background: #fcefe9; }
+.ladder-now { color: var(--ink); border-color: var(--ink); background: #fff6d6; }
+.ladder-skip { opacity: .45; text-decoration: line-through; }
+.rank-badge { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 99px; border: 2px solid var(--ink); font-weight: 900; background: var(--paper-2); }
+.rank-1 { background: #f6d365; }
+.rank-2 { background: #dfe3ea; }
+.rank-3 { background: #e9c3a0; }

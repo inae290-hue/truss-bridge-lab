@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabaseBrowser } from "@/lib/supabase";
-import TrussView from "@/components/TrussView";
+import CrossingTest from "@/components/CrossingTest";
 import { TEMPLATES } from "@/lib/bridge";
 
 const GROUPS = Array.from({ length: 8 }, (_, i) => `${i + 1}모둠`);
@@ -43,14 +43,15 @@ export default function Home() {
       <header className="mb-8">
         <p className="text-sm font-bold tracking-wide text-[var(--ink-soft)]">중학교 기술 · 건설기술 · 3차시</p>
         <h1 className="text-3xl md:text-4xl font-black mt-1">구조대 브릿지랩</h1>
-        <p className="mt-2 text-lg">같은 재료로 덜 처지는 교량을 만들려면, 막대를 어디에 놓을까?</p>
+        <p className="mt-2 text-lg">같은 재료로 더 무거운 차까지 건너는 다리를 만들려면, 막대를 어디에 놓을까?</p>
       </header>
 
       <div className="grid md:grid-cols-[1.2fr_1fr] gap-6 items-start">
         <section className="sheet p-4">
-          <TrussView bars={TEMPLATES.pratt.design.bars} loadCase="center" label="예: 스파게티 트러스 교량" />
+          <CrossingTest bars={TEMPLATES.pratt.design.bars} label="예: 스파게티 트러스 교량" />
           <p className="text-sm text-[var(--ink-soft)] mt-2">
-            노란 막대가 스파게티 면, 상판에 매단 추가 무게예요. 실험을 하면 처진 모양이 빨간 선으로 겹쳐 보여요.
+            노란 점선이 원래 다리, 빨간 선이 차가 지날 때 처진 모양이에요(크게 과장해서 그렸어요). 경차부터 덤프트럭까지
+            점점 무거운 차가 건너요. 우리 다리는 어디까지 버틸까요?
           </p>
         </section>
 

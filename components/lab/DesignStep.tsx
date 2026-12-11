@@ -1,14 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import TrussView from "@/components/TrussView";
+import CrossingTest from "@/components/CrossingTest";
 import CompareBars from "@/components/CompareBars";
-import {
-  barKey,
-  diffDesigns,
-  runDesign,
-  TEMPLATES,
-  type Bar,
-} from "@/lib/bridge";
+import { barKey, diffDesigns, TEMPLATES, type Bar } from "@/lib/bridge";
+import { runCrossing, summarizeCrossing } from "@/lib/vehicles";
 import { supabaseBrowser, type DesignRow } from "@/lib/supabase";
 import { classConditions, type GroupData } from "@/lib/useGroupData";
 
@@ -77,7 +73,7 @@ export default function DesignStep({
     setBusy(true);
     setMsg("");
     const sb = supabaseBrowser();
-    const result = runDesign({ bars }, cond);
+    const crossing = runCrossing({ bars });
     const { data: d, error } = await sb
       .from("designs")
       .insert({
@@ -87,8 +83,8 @@ export default function DesignStep({
         name: templateKey ? TEMPLATES[templateKey].name + "에서 시작" : "",
         bars,
         conditions: cond,
-        result,
-        stable: result.stable,
+        result: summarizeCrossing(crossing),
+        stable: crossing.stable,
         change_count: diff ? diff.changeCount : null,
       })
       .select("*")
@@ -121,7 +117,7 @@ export default function DesignStep({
         <div className="grid sm:grid-cols-2 gap-4">
           {Object.entries(TEMPLATES).map(([k, t]) => (
             <button key={k} className="sheet p-3 text-left hover:outline-2 hover:outline-[var(--pasta)]" onClick={() => startFrom(k)}>
-              <TrussView bars={t.design.bars} loadCase={cond.loadCase} label={`${t.name} · ${t.hint}`} />
+              <TrussView bars={t.design.bars} label={`${t.name} · ${t.hint}`} />
             </button>
           ))}
         </div>
@@ -129,34 +125,26 @@ export default function DesignStep({
     );
   }
 
-  const justResult = justRan ? runDesign({ bars: justRan.bars }, cond) : null;
   const parentOfJust = justRan?.parent_id ? designs.find((d) => d.id === justRan.parent_id) : null;
 
   return (
     <section className="grid lg:grid-cols-[1fr_320px] gap-5 items-start">
       <div className="space-y-4">
-        {justRan && justResult ? (
+        {justRan ? (
           <div className="sheet p-4 space-y-3">
-            <h2 className="text-lg font-extrabold">{justRan.version}번째 설계 실험 결과</h2>
-            <div className="grid md:grid-cols-2 gap-3">
+            <h2 className="text-lg font-extrabold">{justRan.version}번째 설계 차량 통과 시험</h2>
+            <div className={`grid gap-3 ${parentOfJust ? "md:grid-cols-2" : ""}`}>
               {parentOfJust && (
-                <TrussView
-                  bars={parentOfJust.bars}
-                  loadCase={cond.loadCase}
-                  result={runDesign({ bars: parentOfJust.bars }, cond)}
-                  label={`바꾸기 전 (${parentOfJust.version}번째)`}
-                  tone="a"
-                />
+                <CrossingTest bars={parentOfJust.bars} label={`바꾸기 전 (${parentOfJust.version}번째)`} tone="a" />
               )}
-              <TrussView bars={justRan.bars} loadCase={cond.loadCase} result={justResult} label={`이번 (${justRan.version}번째)`} tone="b" />
+              <CrossingTest bars={justRan.bars} label={`이번 (${justRan.version}번째)`} tone="b" autoPlay />
             </div>
             {parentOfJust && (
               <CompareBars
                 items={[
-                  { label: "전", result: runDesign({ bars: parentOfJust.bars }, cond), tone: "a" },
-                  { label: "후", result: justResult, tone: "b" },
+                  { label: "전", result: runCrossing({ bars: parentOfJust.bars }), tone: "a" },
+                  { label: "후", result: runCrossing({ bars: justRan.bars }), tone: "b" },
                 ]}
-                loadCase={cond.loadCase}
                 showNumbers={cls.show_numbers}
               />
             )}
@@ -187,8 +175,8 @@ export default function DesignStep({
                 onChange={(e) => setPlan(e.target.value)}
                 placeholder={
                   mode === "revise"
-                    ? "예: 가운데 아래쪽 대각선 방향을 바꾸면, 가운데가 덜 내려갈 것 같다. 왜냐하면 …"
-                    : "예: 이 도안은 가운데가 가장 많이 내려갈 것 같다. 왜냐하면 …"
+                    ? "예: 가운데 위쪽을 높이면 덜 내려앉아서 트럭도 건널 것 같다. 왜냐하면 …"
+                    : "예: 이 다리는 버스까지 건널 것 같고, 가운데가 가장 많이 내려갈 것 같다. 왜냐하면 …"
                 }
               />
             </label>
@@ -197,7 +185,6 @@ export default function DesignStep({
               <p className="text-sm font-bold">② 점 두 개를 차례로 누르면 막대가 생기고, 있던 막대는 빠져요 (이웃한 점끼리만)</p>
               <TrussView
                 bars={bars}
-                loadCase={cond.loadCase}
                 editable
                 onToggleBar={toggle}
                 highlightAdded={diff?.added}
@@ -215,7 +202,7 @@ export default function DesignStep({
 
             <div className="flex flex-wrap gap-2">
               <button className="btn btn-pasta" disabled={!planOk || busy || (diff?.changeCount === 0)} onClick={run}>
-                {busy ? "실험 중…" : "③ 같은 조건으로 가상 실험 하기"}
+                {busy ? "실험 중…" : "③ 차량 통과 시험 하기"}
               </button>
               <button className="btn" disabled={!history.length} onClick={() => { setBars(history.at(-1)!); setHistory((h) => h.slice(0, -1)); }}>
                 되돌리기

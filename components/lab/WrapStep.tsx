@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
-import TrussView from "@/components/TrussView";
-import { runDesign, type Conditions } from "@/lib/bridge";
+import CrossingTest from "@/components/CrossingTest";
 import { supabaseBrowser } from "@/lib/supabase";
 import type { GroupData } from "@/lib/useGroupData";
 
@@ -38,19 +37,13 @@ export default function WrapStep({ data, refresh }: { data: GroupData; refresh: 
             <option key={d.id} value={d.id}>{d.version}번째 설계</option>
           ))}
         </select>
-        {chosen && (
-          <TrussView
-            bars={chosen.bars}
-            loadCase={(chosen.conditions as Conditions).loadCase}
-            result={runDesign({ bars: chosen.bars }, chosen.conditions as Conditions)}
-          />
-        )}
+        {chosen && <CrossingTest key={chosen.id} bars={chosen.bars} />}
         {final && <p className="note">저장한 근거: {final.text}</p>}
         <textarea
           className="field"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder="이 도안을 고른 이유를 삼각형 배치와 처짐 결과로 설명해 보세요."
+          placeholder="이 다리를 고른 이유를 삼각형 배치, 처짐, 건넌 차로 설명해 보세요."
         />
         <button className="btn btn-primary" disabled={busy || reason.trim().length < 5} onClick={() => save("final_reason", reason)}>
           최종 선택 저장
@@ -73,8 +66,9 @@ export default function WrapStep({ data, refresh }: { data: GroupData; refresh: 
         </div>
         <div className="note note-warn">
           <b>가상 실험의 한계</b> — 이 결과는 모든 막대가 똑같고, 이음새가 완벽하며, 평면(2차원)이라고 가정한 이상적인
-          모델의 <u>비교 자료</u>예요. 실제 스파게티는 접착 부분이 약하거나, 휘어서 꺾이거나(좌굴), 옆으로 넘어질 수 있어요.
-          “덜 처진다”는 사실만으로 실제 교량이 안전하다고 할 수는 없어요.
+          모델의 <u>비교 자료</u>예요. 차의 무게와 막대의 강도도 실제 값이 아니라 비교용으로 정한 값이에요. 실제 스파게티는
+          접착 부분이 먼저 떨어지거나, 옆으로 넘어지거나, 차가 달리며 흔들리는 힘을 받을 수 있어요. “덜 처진다”,
+          “덤프트럭까지 건넜다”는 사실만으로 실제 교량이 안전하다고 할 수는 없어요.
         </div>
       </div>
     </section>

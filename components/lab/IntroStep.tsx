@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
 import TrussView from "@/components/TrussView";
+import CrossingTest from "@/components/CrossingTest";
 import CompareBars from "@/components/CompareBars";
-import { runDesign, TEMPLATES } from "@/lib/bridge";
+import { TEMPLATES } from "@/lib/bridge";
+import { runCrossing } from "@/lib/vehicles";
 import { supabaseBrowser } from "@/lib/supabase";
-import { classConditions, type GroupData } from "@/lib/useGroupData";
+import type { GroupData } from "@/lib/useGroupData";
 
 export default function IntroStep({
   data,
@@ -16,11 +18,12 @@ export default function IntroStep({
   onNext: () => void;
 }) {
   const { cls, group, entries } = data;
-  const cond = classConditions(cls);
   const vote = [...entries].reverse().find((e) => e.kind === "vote");
   const [choice, setChoice] = useState<"가" | "나" | null>(null);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const [go, setGo] = useState(0);
+  const [finished, setFinished] = useState(0);
 
   const A = TEMPLATES.pratt;
   const B = TEMPLATES.howe;
@@ -30,13 +33,11 @@ export default function IntroStep({
     setBusy(true);
     await supabaseBrowser()
       .from("entries")
-      .insert({ group_id: group.id, kind: "vote", text: `도안 ${choice}이(가) 덜 처질 것 같다. ${reason.trim()}`, meta: { choice } });
+      .insert({ group_id: group.id, kind: "vote", text: `도안 ${choice}이(가) 더 잘 버틸 것 같다. ${reason.trim()}`, meta: { choice } });
     await refresh();
     setBusy(false);
+    setGo((g) => g + 1);
   }
-
-  const rA = vote ? runDesign(A.design, cond) : null;
-  const rB = vote ? runDesign(B.design, cond) : null;
 
   return (
     <section className="space-y-5">
@@ -47,49 +48,64 @@ export default function IntroStep({
           <b>AI 사용 규칙</b> — ① 우리 생각을 <u>먼저 쓴다</u> ② AI는 한 번에 <u>한 질문</u>만 한다 ③ AI 말은 그림과 자료로
           확인하고 수용·보류·거부를 정한다
         </div>
+        <div className="note mt-3">
+          <b>차량 통과 시험</b> — 경차 → 승용차 → SUV → 버스 → 트럭 → 덤프트럭 순서로 점점 무거운 차가 지나가요. 막대가
+          부러지거나, 다리가 <u>처짐 한계선</u>보다 많이 내려앉으면 그 차는 통과 실패예요.
+        </div>
       </div>
 
       <div className="sheet p-4">
-        <h3 className="font-extrabold">막대 수는 같고(21개) 배치만 다른 두 도안이에요. 어느 쪽이 덜 처질까요?</h3>
-        <div className="grid md:grid-cols-2 gap-4 mt-3">
-          <TrussView bars={A.design.bars} loadCase={cond.loadCase} label={`${A.name} · ${A.hint}`} tone="a" result={rA} />
-          <TrussView bars={B.design.bars} loadCase={cond.loadCase} label={`${B.name} · ${B.hint}`} tone="b" result={rB} />
-        </div>
-
+        <h3 className="font-extrabold">막대 수는 같고(21개) 배치만 다른 두 다리예요. 어느 쪽이 더 잘 버틸까요?</h3>
         {!vote ? (
-          <div className="mt-4 space-y-3">
-            <div className="seg" role="group" aria-label="투표">
-              {(["가", "나"] as const).map((c) => (
-                <button key={c} aria-pressed={choice === c} onClick={() => setChoice(c)}>
-                  도안 {c}이 덜 처진다
-                </button>
-              ))}
+          <>
+            <div className="grid md:grid-cols-2 gap-4 mt-3">
+              <TrussView bars={A.design.bars} label={`${A.name} · ${A.hint}`} tone="a" />
+              <TrussView bars={B.design.bars} label={`${B.name} · ${B.hint}`} tone="b" />
             </div>
-            <textarea
-              className="field"
-              placeholder="왜 그렇게 생각했나요? (예: 대각선이 가운데 쪽으로 …)"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-            />
-            <button className="btn btn-primary" disabled={!choice || reason.trim().length < 2 || busy} onClick={save}>
-              투표하고 결과 보기
-            </button>
-          </div>
+            <div className="mt-4 space-y-3">
+              <div className="seg" role="group" aria-label="투표">
+                {(["가", "나"] as const).map((c) => (
+                  <button key={c} aria-pressed={choice === c} onClick={() => setChoice(c)}>
+                    도안 {c}이 더 잘 버틴다
+                  </button>
+                ))}
+              </div>
+              <textarea
+                className="field"
+                placeholder="왜 그렇게 생각했나요? (예: 대각선이 가운데 쪽으로 …)"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+              <button className="btn btn-primary" disabled={!choice || reason.trim().length < 2 || busy} onClick={save}>
+                투표하고 차 보내기
+              </button>
+            </div>
+          </>
         ) : (
-          <div className="mt-4 space-y-3">
+          <div className="mt-3 space-y-4">
             <p className="note">우리 모둠의 예상: {vote.text}</p>
-            <CompareBars
-              items={[
-                { label: A.name, result: rA, tone: "a" },
-                { label: B.name, result: rB, tone: "b" },
-              ]}
-              loadCase={cond.loadCase}
-              showNumbers={cls.show_numbers}
-            />
-            <p className="text-sm">
-              빨간 선이 무게를 올렸을 때 처진 모양이에요(두 그림은 같은 배율). 예상과 같았나요? 이유는 다음 활동에서 찾아봐요.
-            </p>
-            <button className="btn btn-pasta" onClick={onNext}>우리 교량 설계하러 가기 →</button>
+            <div className="flex gap-2">
+              <button className="btn btn-pasta" onClick={() => setGo((g) => g + 1)}>▶ 두 다리에 동시에 차 보내기</button>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              <CrossingTest bars={A.design.bars} label={`${A.name} · ${A.hint}`} tone="a" playSignal={go} onDone={() => setFinished((f) => f + 1)} />
+              <CrossingTest bars={B.design.bars} label={`${B.name} · ${B.hint}`} tone="b" playSignal={go} onDone={() => setFinished((f) => f + 1)} />
+            </div>
+            {finished >= 2 && (
+              <>
+                <CompareBars
+                  items={[
+                    { label: A.name, result: runCrossing(A.design), tone: "a" },
+                    { label: B.name, result: runCrossing(B.design), tone: "b" },
+                  ]}
+                  showNumbers={cls.show_numbers}
+                />
+                <p className="text-sm">
+                  두 다리는 같은 차까지 건넜지만, 내려앉은 정도는 달라요. 예상과 같았나요? 이유는 다음 활동에서 찾아봐요.
+                </p>
+                <button className="btn btn-pasta" onClick={onNext}>우리 다리 설계하러 가기 →</button>
+              </>
+            )}
           </div>
         )}
       </div>

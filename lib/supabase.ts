@@ -27,7 +27,8 @@ export interface ClassRow {
   title: string;
   ai_enabled: boolean;
   show_numbers: boolean;
-  load_case: "center" | "spread";
+  load_case: "vehicle" | "center" | "spread";
+  show_leaderboard: boolean;
   max_members: number;
   ai_rules: string;
   created_at: string;
@@ -48,7 +49,7 @@ export interface DesignRow {
   parent_id: string | null;
   name: string;
   bars: [number, number, number, number][];
-  conditions: { loadCase: "center" | "spread"; maxMembers: number };
+  conditions: { loadCase: "vehicle" | "center" | "spread"; maxMembers: number };
   result: unknown;
   stable: boolean | null;
   change_count: number | null;

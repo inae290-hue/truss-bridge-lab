@@ -3,7 +3,8 @@
 // - 학생 토큰으로 DB에 접속하므로 RLS 때문에 자기 모둠 자료만 읽을 수 있다
 // - AI가 꺼져 있거나, 너무 자주 묻거나, 응답이 기준을 어기면 질문 카드로 대신한다
 import { generateText } from "ai";
-import { compareResults, runDesign, type Conditions, pointLabel } from "@/lib/bridge";
+import { type Conditions, pointLabel } from "@/lib/bridge";
+import { compareCrossings, levelName, runCrossing } from "@/lib/vehicles";
 import {
   buildSystemPrompt,
   buildUserPrompt,
@@ -54,9 +55,10 @@ export async function POST(req: Request) {
 
   const condA = A.conditions as Conditions;
   const condB = B.conditions as Conditions;
-  const comparison = compareResults(
-    { result: runDesign({ bars: A.bars }, condA), conditions: condA },
-    { result: runDesign({ bars: B.bars }, condB), conditions: condB },
+  const comparison = compareCrossings(
+    runCrossing({ bars: A.bars }),
+    runCrossing({ bars: B.bars }),
+    condA.loadCase === condB.loadCase,
   );
 
   const isRevision = B.parent_id === A.id || A.parent_id === B.id;
@@ -71,10 +73,11 @@ export async function POST(req: Request) {
 
   if (cls.ai_enabled && recent < RATE_LIMIT_PER_MINUTE && process.env.AI_GATEWAY_MODEL) {
     const summary = comparison.bothStable
-      ? `조건 ${comparison.sameConditions ? "같음" : "다름"}. 실제로 더 많이 처진 쪽: ${
-          comparison.moreDeflected === "same" ? "거의 같음" : `${comparison.moreDeflected}안`
-        }. A안에서 가장 많이 내려간 곳: ${pointLabel(comparison.maxPointA)}, B안: ${pointLabel(comparison.maxPointB)}.`
-      : "두 설계 중 하나 이상이 불안정해서(흔들려서) 처짐을 비교할 수 없음.";
+      ? `시험: 점점 무거운 차(경차→승용차→SUV→버스→트럭→덤프트럭)가 지나감. 조건 ${comparison.sameConditions ? "같음" : "다름"}. ` +
+        `A안은 ${levelName(comparison.levelA)}, B안은 ${levelName(comparison.levelB)}. ` +
+        `승용차가 지날 때 더 많이 처진 쪽: ${comparison.moreDeflected === "same" ? "거의 같음" : `${comparison.moreDeflected}안`}. ` +
+        `A안에서 가장 많이 내려간 곳: ${pointLabel(comparison.maxPointA)}, B안: ${pointLabel(comparison.maxPointB)}.`
+      : "두 설계 중 하나 이상이 불안정해서(흔들려서) 차가 건널 수 없음.";
 
     for (let attempt = 0; attempt < 2 && !question; attempt++) {
       try {

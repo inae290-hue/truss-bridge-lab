@@ -11,6 +11,7 @@ import {
   type GroupRow,
 } from "@/lib/supabase";
 import ThinkingTimeline from "@/components/ThinkingTimeline";
+import Leaderboard from "@/components/Leaderboard";
 import { LOAD_CASE_LABEL } from "@/lib/bridge";
 
 export default function TeacherPage() {
@@ -189,12 +190,12 @@ function Dashboard({ email }: { email: string }) {
                 <span className="font-bold">처짐 수치 보이기</span>
                 <input type="checkbox" checked={cur.show_numbers} onChange={(e) => update({ show_numbers: e.target.checked })} />
               </label>
-              <label className="block">
-                <span className="font-bold">무게 조건</span>
-                <select className="field mt-1" value={cur.load_case} onChange={(e) => update({ load_case: e.target.value as ClassRow["load_case"] })}>
-                  {Object.entries(LOAD_CASE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
+              <label className="flex items-center justify-between gap-2">
+                <span className="font-bold">학생에게 모둠 비교 공개</span>
+                <input type="checkbox" checked={cur.show_leaderboard} onChange={(e) => update({ show_leaderboard: e.target.checked })} />
               </label>
+              <p className="text-xs opacity-70 -mt-2">설계하는 동안 따라 하지 않도록, 발표·정리 때 켜는 것을 추천해요.</p>
+              <p className="text-xs"><b>시험:</b> {LOAD_CASE_LABEL[cur.load_case]}</p>
               <label className="block">
                 <span className="font-bold">막대 최대 개수</span>
                 <input className="field mt-1" type="number" min={3} max={60} value={cur.max_members}
@@ -217,6 +218,14 @@ function Dashboard({ email }: { email: string }) {
               <h2 className="text-lg font-extrabold">모둠 현황 ({groups.length})</h2>
               <button className="btn btn-sm" onClick={() => loadGroups(cur)}>새로고침</button>
             </div>
+          )}
+          {cur && groups.length > 0 && (
+            <details className="sheet p-3" open>
+              <summary className="font-extrabold cursor-pointer">모둠 비교 (순위)</summary>
+              <div className="mt-3">
+                <Leaderboard key={`${cur.id}-${groups.length}`} classId={cur.id} showNumbers={cur.show_numbers} />
+              </div>
+            </details>
           )}
           {cur && groups.length === 0 && <p className="sheet p-4 text-sm">아직 들어온 모둠이 없어요. 학생들에게 학급 코드를 알려 주세요.</p>}
           {groups.map((s) => {

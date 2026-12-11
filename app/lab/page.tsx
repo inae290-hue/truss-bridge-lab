@@ -8,12 +8,14 @@ import DesignStep from "@/components/lab/DesignStep";
 import CompareStep from "@/components/lab/CompareStep";
 import WrapStep from "@/components/lab/WrapStep";
 import ThinkingTimeline from "@/components/ThinkingTimeline";
+import Leaderboard from "@/components/Leaderboard";
 
 const TABS = [
   { id: "intro", label: "도입" },
   { id: "design", label: "설계·실험" },
   { id: "compare", label: "비교·AI 질문" },
   { id: "wrap", label: "정리" },
+  { id: "rank", label: "모둠 비교" },
   { id: "flow", label: "우리 생각 흐름" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
@@ -51,14 +53,14 @@ export default function LabPage() {
           <h1 className="text-2xl font-black">{group.label}의 교량 실험실</h1>
         </div>
         <div className="sheet px-3 py-2 text-sm" aria-label="공통 시험 조건">
-          <b>공통 시험 조건</b> · 무게: {LOAD_CASE_LABEL[cls.load_case]} · 막대 최대 {cls.max_members}개 · 같은 스파게티 면
+          <b>공통 시험 조건</b> · {LOAD_CASE_LABEL[cls.load_case]} · 막대 최대 {cls.max_members}개 · 같은 스파게티 면
         </div>
       </header>
 
       <nav className="flex overflow-x-auto border-b-2 border-[var(--line)] mb-5" role="tablist">
         {TABS.map((t, i) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} className="tab" onClick={() => setTab(t.id)}>
-            {t.id !== "flow" && <span className="num">{i + 1}</span>}
+            {t.id !== "flow" && t.id !== "rank" && <span className="num">{i + 1}</span>}
             {t.label}
           </button>
         ))}
@@ -68,6 +70,12 @@ export default function LabPage() {
       {tab === "design" && <DesignStep data={data} refresh={refresh} onCompare={() => setTab("compare")} />}
       {tab === "compare" && <CompareStep data={data} refresh={refresh} onDesign={() => setTab("design")} />}
       {tab === "wrap" && <WrapStep data={data} refresh={refresh} />}
+      {tab === "rank" && (
+        <section>
+          <h2 className="text-xl font-extrabold mb-3">어느 모둠 다리가 가장 잘 버틸까요?</h2>
+          <Leaderboard classId={cls.id} myGroupId={group.id} showNumbers={cls.show_numbers} />
+        </section>
+      )}
       {tab === "flow" && (
         <section className="max-w-3xl">
           <h2 className="text-xl font-extrabold mb-1">우리 모둠의 생각 흐름</h2>

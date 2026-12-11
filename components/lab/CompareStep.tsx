@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import TrussView from "@/components/TrussView";
+import CrossingTest from "@/components/CrossingTest";
 import CompareBars from "@/components/CompareBars";
-import { LOAD_CASE_LABEL, pointLabel, runDesign, type Conditions } from "@/lib/bridge";
+import { LOAD_CASE_LABEL, pointLabel, type Conditions } from "@/lib/bridge";
+import { runCrossing } from "@/lib/vehicles";
 import { QUESTION_TYPE_LABEL, type QuestionType } from "@/lib/ai/questions";
 import { supabaseBrowser, type AiTurnRow } from "@/lib/supabase";
 import type { GroupData } from "@/lib/useGroupData";
@@ -48,8 +49,8 @@ export default function CompareStep({
   const B = designs.find((d) => d.id === bId)!;
   const condA = A.conditions as Conditions;
   const condB = B.conditions as Conditions;
-  const rA = runDesign({ bars: A.bars }, condA);
-  const rB = runDesign({ bars: B.bars }, condB);
+  const rA = runCrossing({ bars: A.bars });
+  const rB = runCrossing({ bars: B.bars });
   const sameCond = condA.loadCase === condB.loadCase;
 
   const pairEntries = entries.filter(
@@ -116,23 +117,22 @@ export default function CompareStep({
           </label>
         </div>
         {sameCond ? (
-          <p className="note note-ok">✔ 두 결과는 같은 조건({LOAD_CASE_LABEL[condA.loadCase]}, 같은 배율)에서 나왔어요.</p>
+          <p className="note note-ok">✔ 두 결과는 같은 조건({LOAD_CASE_LABEL[condA.loadCase]}, 같은 막대, 같은 배율)에서 나왔어요.</p>
         ) : (
           <p className="note note-warn">
             ⚠ 두 결과의 조건이 달라요 (A: {LOAD_CASE_LABEL[condA.loadCase]} / B: {LOAD_CASE_LABEL[condB.loadCase]}). 공정한 비교인지 생각해 보세요.
           </p>
         )}
-        <p className="text-sm font-bold">그림에서 가장 많이 내려앉은 곳을 눌러 표시해 보세요.</p>
+        <p className="text-sm font-bold">승용차가 지날 때 가장 많이 내려앉은 곳을 그림에서 눌러 표시해 보세요.</p>
         <div className="grid md:grid-cols-2 gap-4">
-          <TrussView bars={A.bars} loadCase={condA.loadCase} result={rA} label={`A안 · ${A.version}번째`} tone="a" markable mark={markA} onMark={setMarkA} />
-          <TrussView bars={B.bars} loadCase={condB.loadCase} result={rB} label={`B안 · ${B.version}번째`} tone="b" markable mark={markB} onMark={setMarkB} />
+          <CrossingTest key={`a-${A.id}`} bars={A.bars} label={`A안 · ${A.version}번째`} tone="a" markable mark={markA} onMark={setMarkA} />
+          <CrossingTest key={`b-${B.id}`} bars={B.bars} label={`B안 · ${B.version}번째`} tone="b" markable mark={markB} onMark={setMarkB} />
         </div>
         <CompareBars
           items={[
             { label: "A안", result: rA, tone: "a" },
             { label: "B안", result: rB, tone: "b" },
           ]}
-          loadCase={condA.loadCase}
           showNumbers={cls.show_numbers}
         />
       </div>
@@ -154,7 +154,7 @@ export default function CompareStep({
                 className="field"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="어느 쪽이 더 처졌나요? 어디가 가장 많이 내려갔나요? 왜 그런지 막대 배치(삼각형, 대각선 방향 등)로 설명해 보세요."
+                placeholder="어느 쪽이 더 무거운 차까지 건넜나요? 어느 쪽이 더 처졌고, 어디가 가장 많이 내려갔나요? 왜 그런지 막대 배치(삼각형, 높이, 대각선 방향 등)로 설명해 보세요."
               />
               <p className="text-xs opacity-70">
                 표시한 곳 — A안: {pointLabel(markA)} / B안: {pointLabel(markB)}

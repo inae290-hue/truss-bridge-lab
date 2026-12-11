@@ -4,7 +4,7 @@ import type { SolveResult, TrussModel, TrussNode } from "./solver/types";
 
 export const GRID = { width: 6, height: 2 } as const; // x: 0~6, y: 0~2 (y=0이 다리 상판)
 
-export type LoadCase = "center" | "spread";
+export type LoadCase = "vehicle" | "center" | "spread";
 
 export interface Conditions {
   loadCase: LoadCase; // center: 가운데 한 점 / spread: 상판에 고르게
@@ -14,6 +14,7 @@ export interface Conditions {
 export const DEFAULT_CONDITIONS: Conditions = { loadCase: "center", maxMembers: 21 };
 
 export const LOAD_CASE_LABEL: Record<LoadCase, string> = {
+  vehicle: "차량 통과 시험 (경차 → 덤프트럭)",
   center: "가운데에 무게 한 개",
   spread: "상판 전체에 고르게",
 };
@@ -60,7 +61,7 @@ export function toModel(d: Design, c: Conditions): TrussModel {
     { node: pointKey(GRID.width, 0), type: "roller" as const },
   ];
   const loads =
-    c.loadCase === "center"
+    c.loadCase !== "spread"
       ? [{ node: pointKey(GRID.width / 2, 0), fx: 0, fy: -1 }]
       : Array.from({ length: GRID.width - 1 }, (_, i) => ({
           node: pointKey(i + 1, 0),
