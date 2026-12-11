@@ -1,0 +1,549 @@
+{
+  "title": "한쪽만 붙은 막대",
+  "note": "danglingElementIds 1개. 나머지는 안정.",
+  "snapshot": {
+    "schema": "bridge-lab/1",
+    "stage": "design",
+    "createdAt": "2026-12-11T10:00:00.000Z",
+    "group": {
+      "label": "3모둠"
+    },
+    "design": {
+      "grid": {
+        "width": 6,
+        "height": 3
+      },
+      "nodes": [
+        {
+          "id": "0,0",
+          "position": [
+            0,
+            0
+          ],
+          "kind": "support"
+        },
+        {
+          "id": "1,0",
+          "position": [
+            1,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "2,0",
+          "position": [
+            2,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "3,0",
+          "position": [
+            3,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "4,0",
+          "position": [
+            4,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "5,0",
+          "position": [
+            5,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "6,0",
+          "position": [
+            6,
+            0
+          ],
+          "kind": "support"
+        },
+        {
+          "id": "1,1",
+          "position": [
+            1,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "2,1",
+          "position": [
+            2,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "3,1",
+          "position": [
+            3,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "4,1",
+          "position": [
+            4,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "5,1",
+          "position": [
+            5,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "3,2",
+          "position": [
+            3,
+            2
+          ],
+          "kind": "drawing"
+        }
+      ],
+      "elements": [
+        {
+          "id": "e0",
+          "nodeI": "0,0",
+          "nodeJ": "1,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e1",
+          "nodeI": "1,0",
+          "nodeJ": "2,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e2",
+          "nodeI": "2,0",
+          "nodeJ": "3,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e3",
+          "nodeI": "3,0",
+          "nodeJ": "4,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e4",
+          "nodeI": "4,0",
+          "nodeJ": "5,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e5",
+          "nodeI": "5,0",
+          "nodeJ": "6,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e6",
+          "nodeI": "1,1",
+          "nodeJ": "2,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e7",
+          "nodeI": "2,1",
+          "nodeJ": "3,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e8",
+          "nodeI": "3,1",
+          "nodeJ": "4,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e9",
+          "nodeI": "4,1",
+          "nodeJ": "5,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e10",
+          "nodeI": "1,0",
+          "nodeJ": "1,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e11",
+          "nodeI": "2,0",
+          "nodeJ": "2,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e12",
+          "nodeI": "3,0",
+          "nodeJ": "3,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e13",
+          "nodeI": "4,0",
+          "nodeJ": "4,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e14",
+          "nodeI": "5,0",
+          "nodeJ": "5,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e15",
+          "nodeI": "0,0",
+          "nodeJ": "1,1",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e16",
+          "nodeI": "5,1",
+          "nodeJ": "6,0",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e17",
+          "nodeI": "1,1",
+          "nodeJ": "2,0",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e18",
+          "nodeI": "2,1",
+          "nodeJ": "3,0",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e19",
+          "nodeI": "3,0",
+          "nodeJ": "4,1",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e20",
+          "nodeI": "4,0",
+          "nodeJ": "5,1",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e21",
+          "nodeI": "3,1",
+          "nodeJ": "3,2",
+          "kind": "drawn",
+          "length": 1
+        }
+      ],
+      "supports": [
+        {
+          "nodeId": "0,0",
+          "type": "pin"
+        },
+        {
+          "nodeId": "6,0",
+          "type": "roller"
+        }
+      ],
+      "materialUsed": 18.485,
+      "materialBudget": 44,
+      "reason": "가운데를 높이려고 했다"
+    },
+    "analysis": {
+      "status": "stable",
+      "openPanels": [],
+      "danglingElementIds": [
+        "e21"
+      ],
+      "referenceVehicleId": "car",
+      "maxDeflection": {
+        "nodeId": "3,0",
+        "value": 21.335,
+        "index": 100
+      },
+      "elements": [
+        {
+          "id": "e0",
+          "maxTension": 4.613,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.25,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e1",
+          "maxTension": 4.613,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.25,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e2",
+          "maxTension": 7.225,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.396,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e3",
+          "maxTension": 6.975,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.396,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e4",
+          "maxTension": 4.287,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.251,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e5",
+          "maxTension": 4.287,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.251,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e6",
+          "maxTension": 0,
+          "maxCompression": 7.225,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.396,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e7",
+          "maxTension": 0,
+          "maxCompression": 8.062,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.437,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e8",
+          "maxTension": 0,
+          "maxCompression": 8.062,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.437,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e9",
+          "maxTension": 0,
+          "maxCompression": 6.975,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.396,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e10",
+          "maxTension": 4.125,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.235,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e11",
+          "maxTension": 1.288,
+          "maxCompression": 2.612,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.143,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e12",
+          "maxTension": 0,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e13",
+          "maxTension": 1.613,
+          "maxCompression": 2.287,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.145,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e14",
+          "maxTension": 4.125,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.235,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e15",
+          "maxTension": 0,
+          "maxCompression": 6.523,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.505,
+          "governing": "buckling"
+        },
+        {
+          "id": "e16",
+          "maxTension": 0,
+          "maxCompression": 6.063,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.508,
+          "governing": "buckling"
+        },
+        {
+          "id": "e17",
+          "maxTension": 5.109,
+          "maxCompression": 0.46,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.278,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e18",
+          "maxTension": 3.695,
+          "maxCompression": 1.821,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.203,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e19",
+          "maxTension": 3.235,
+          "maxCompression": 2.28,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.205,
+          "governing": "buckling"
+        },
+        {
+          "id": "e20",
+          "maxTension": 4.649,
+          "maxCompression": 0.902,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.28,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e21",
+          "maxTension": 0,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0,
+          "governing": "member-strength"
+        }
+      ],
+      "crossing": {
+        "status": "collapsed",
+        "level": 4,
+        "passedVehicleIds": [
+          "mini",
+          "car",
+          "suv",
+          "bus"
+        ],
+        "failure": {
+          "vehicleId": "truck",
+          "frontX": 1.6,
+          "elementId": "e15",
+          "kind": "buckling"
+        }
+      }
+    },
+    "history": []
+  },
+  "exampleMessages": [
+    {
+      "id": "dangling",
+      "level": "warning",
+      "title": "한쪽만 붙은 막대가 있어요",
+      "text": "끝이 아무 데도 연결되지 않은 막대는 힘을 전하지 못해요. 표시된 막대의 끝을 확인해 보세요.",
+      "targets": {
+        "elementIds": [
+          "e21"
+        ]
+      },
+      "trigger": "dangling-element"
+    },
+    {
+      "id": "weakest",
+      "level": "hint",
+      "title": "휘어 꺾이기 쉬운 막대가 있어요",
+      "text": "표시된 막대는 누르는 힘을 받고 있어요. 긴 막대일수록 쉽게 휘어요. 이 막대가 받는 힘을 나눠 가질 방법이 있을까요?",
+      "targets": {
+        "elementIds": [
+          "e16"
+        ]
+      },
+      "trigger": "weakest:buckling"
+    }
+  ]
+}

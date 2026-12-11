@@ -1,0 +1,158 @@
+{
+  "title": "아무것도 안 놓음",
+  "note": "설계 시작 직후. drawn 막대 0개, unstable.",
+  "snapshot": {
+    "schema": "bridge-lab/1",
+    "stage": "design",
+    "createdAt": "2026-12-11T10:00:00.000Z",
+    "group": {
+      "label": "3모둠"
+    },
+    "design": {
+      "grid": {
+        "width": 6,
+        "height": 3
+      },
+      "nodes": [
+        {
+          "id": "0,0",
+          "position": [
+            0,
+            0
+          ],
+          "kind": "support"
+        },
+        {
+          "id": "1,0",
+          "position": [
+            1,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "2,0",
+          "position": [
+            2,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "3,0",
+          "position": [
+            3,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "4,0",
+          "position": [
+            4,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "5,0",
+          "position": [
+            5,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "6,0",
+          "position": [
+            6,
+            0
+          ],
+          "kind": "support"
+        }
+      ],
+      "elements": [
+        {
+          "id": "e0",
+          "nodeI": "0,0",
+          "nodeJ": "1,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e1",
+          "nodeI": "1,0",
+          "nodeJ": "2,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e2",
+          "nodeI": "2,0",
+          "nodeJ": "3,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e3",
+          "nodeI": "3,0",
+          "nodeJ": "4,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e4",
+          "nodeI": "4,0",
+          "nodeJ": "5,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e5",
+          "nodeI": "5,0",
+          "nodeJ": "6,0",
+          "kind": "deck",
+          "length": 1
+        }
+      ],
+      "supports": [
+        {
+          "nodeId": "0,0",
+          "type": "pin"
+        },
+        {
+          "nodeId": "6,0",
+          "type": "roller"
+        }
+      ],
+      "materialUsed": 0,
+      "materialBudget": 44,
+      "reason": ""
+    },
+    "analysis": {
+      "status": "unstable",
+      "unstableReason": "too-few-members",
+      "openPanels": [],
+      "danglingElementIds": [],
+      "referenceVehicleId": "car",
+      "maxDeflection": null,
+      "elements": [],
+      "crossing": {
+        "status": "unstable",
+        "level": 0,
+        "passedVehicleIds": [],
+        "failure": null
+      }
+    },
+    "history": []
+  },
+  "exampleMessages": [
+    {
+      "id": "start",
+      "level": "hint",
+      "title": "어디서부터 시작할까요?",
+      "text": "상판만으로는 차가 지나갈 수 없어요. 상판 위나 아래 어디에 막대를 더하면 상판을 받쳐 줄 수 있을까요?",
+      "trigger": "no-drawn-elements"
+    }
+  ]
+}

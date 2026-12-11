@@ -1,0 +1,950 @@
+{
+  "title": "깊게 잘 짠 다리, 시험 후",
+  "note": "덤프트럭까지 완주. 재료 43칸.",
+  "snapshot": {
+    "schema": "bridge-lab/1",
+    "stage": "result",
+    "createdAt": "2026-12-11T10:00:00.000Z",
+    "group": {
+      "label": "3모둠"
+    },
+    "design": {
+      "grid": {
+        "width": 6,
+        "height": 3
+      },
+      "nodes": [
+        {
+          "id": "0,0",
+          "position": [
+            0,
+            0
+          ],
+          "kind": "support"
+        },
+        {
+          "id": "1,0",
+          "position": [
+            1,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "2,0",
+          "position": [
+            2,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "3,0",
+          "position": [
+            3,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "4,0",
+          "position": [
+            4,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "5,0",
+          "position": [
+            5,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "6,0",
+          "position": [
+            6,
+            0
+          ],
+          "kind": "support"
+        },
+        {
+          "id": "0,1",
+          "position": [
+            0,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "1,1",
+          "position": [
+            1,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "2,1",
+          "position": [
+            2,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "3,1",
+          "position": [
+            3,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "4,1",
+          "position": [
+            4,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "5,1",
+          "position": [
+            5,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "6,1",
+          "position": [
+            6,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "0,2",
+          "position": [
+            0,
+            2
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "1,2",
+          "position": [
+            1,
+            2
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "2,2",
+          "position": [
+            2,
+            2
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "3,2",
+          "position": [
+            3,
+            2
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "4,2",
+          "position": [
+            4,
+            2
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "5,2",
+          "position": [
+            5,
+            2
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "6,2",
+          "position": [
+            6,
+            2
+          ],
+          "kind": "drawing"
+        }
+      ],
+      "elements": [
+        {
+          "id": "e0",
+          "nodeI": "0,0",
+          "nodeJ": "1,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e1",
+          "nodeI": "1,0",
+          "nodeJ": "2,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e2",
+          "nodeI": "2,0",
+          "nodeJ": "3,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e3",
+          "nodeI": "3,0",
+          "nodeJ": "4,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e4",
+          "nodeI": "4,0",
+          "nodeJ": "5,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e5",
+          "nodeI": "5,0",
+          "nodeJ": "6,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e6",
+          "nodeI": "0,0",
+          "nodeJ": "0,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e7",
+          "nodeI": "1,0",
+          "nodeJ": "1,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e8",
+          "nodeI": "2,0",
+          "nodeJ": "2,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e9",
+          "nodeI": "3,0",
+          "nodeJ": "3,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e10",
+          "nodeI": "4,0",
+          "nodeJ": "4,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e11",
+          "nodeI": "5,0",
+          "nodeJ": "5,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e12",
+          "nodeI": "6,0",
+          "nodeJ": "6,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e13",
+          "nodeI": "0,1",
+          "nodeJ": "0,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e14",
+          "nodeI": "1,1",
+          "nodeJ": "1,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e15",
+          "nodeI": "2,1",
+          "nodeJ": "2,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e16",
+          "nodeI": "3,1",
+          "nodeJ": "3,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e17",
+          "nodeI": "4,1",
+          "nodeJ": "4,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e18",
+          "nodeI": "5,1",
+          "nodeJ": "5,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e19",
+          "nodeI": "6,1",
+          "nodeJ": "6,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e20",
+          "nodeI": "0,1",
+          "nodeJ": "1,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e21",
+          "nodeI": "1,1",
+          "nodeJ": "2,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e22",
+          "nodeI": "2,1",
+          "nodeJ": "3,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e23",
+          "nodeI": "3,1",
+          "nodeJ": "4,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e24",
+          "nodeI": "4,1",
+          "nodeJ": "5,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e25",
+          "nodeI": "5,1",
+          "nodeJ": "6,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e26",
+          "nodeI": "0,2",
+          "nodeJ": "1,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e27",
+          "nodeI": "1,2",
+          "nodeJ": "2,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e28",
+          "nodeI": "2,2",
+          "nodeJ": "3,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e29",
+          "nodeI": "3,2",
+          "nodeJ": "4,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e30",
+          "nodeI": "4,2",
+          "nodeJ": "5,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e31",
+          "nodeI": "5,2",
+          "nodeJ": "6,2",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e32",
+          "nodeI": "0,1",
+          "nodeJ": "1,0",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e33",
+          "nodeI": "1,1",
+          "nodeJ": "2,0",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e34",
+          "nodeI": "2,1",
+          "nodeJ": "3,0",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e35",
+          "nodeI": "3,0",
+          "nodeJ": "4,1",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e36",
+          "nodeI": "4,0",
+          "nodeJ": "5,1",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e37",
+          "nodeI": "5,0",
+          "nodeJ": "6,1",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e38",
+          "nodeI": "0,2",
+          "nodeJ": "1,1",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e39",
+          "nodeI": "1,2",
+          "nodeJ": "2,1",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e40",
+          "nodeI": "2,2",
+          "nodeJ": "3,1",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e41",
+          "nodeI": "3,1",
+          "nodeJ": "4,2",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e42",
+          "nodeI": "4,1",
+          "nodeJ": "5,2",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e43",
+          "nodeI": "5,1",
+          "nodeJ": "6,2",
+          "kind": "drawn",
+          "length": 1.414
+        }
+      ],
+      "supports": [
+        {
+          "nodeId": "0,0",
+          "type": "pin"
+        },
+        {
+          "nodeId": "6,0",
+          "type": "roller"
+        }
+      ],
+      "materialUsed": 42.971,
+      "materialBudget": 44,
+      "reason": "양쪽 끝에 기둥을 세우고 2층으로 쌓았다"
+    },
+    "analysis": {
+      "status": "stable",
+      "openPanels": [],
+      "danglingElementIds": [],
+      "referenceVehicleId": "car",
+      "maxDeflection": {
+        "nodeId": "3,0",
+        "value": 8.725,
+        "index": 41
+      },
+      "elements": [
+        {
+          "id": "e0",
+          "maxTension": 0,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e1",
+          "maxTension": 2.355,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.13,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e2",
+          "maxTension": 3.777,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.208,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e3",
+          "maxTension": 3.735,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.206,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e4",
+          "maxTension": 2.105,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.131,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e5",
+          "maxTension": 0,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e6",
+          "maxTension": 0,
+          "maxCompression": 4.613,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.25,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e7",
+          "maxTension": 1.88,
+          "maxCompression": 1.462,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.122,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e8",
+          "maxTension": 2.01,
+          "maxCompression": 1.321,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.133,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e9",
+          "maxTension": 0.844,
+          "maxCompression": 0.384,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.05,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e10",
+          "maxTension": 2.263,
+          "maxCompression": 1.18,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.133,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e11",
+          "maxTension": 2.039,
+          "maxCompression": 1.353,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.123,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e12",
+          "maxTension": 0,
+          "maxCompression": 4.287,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.251,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e13",
+          "maxTension": 0,
+          "maxCompression": 2.257,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.125,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e14",
+          "maxTension": 0.154,
+          "maxCompression": 1.369,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.077,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e15",
+          "maxTension": 0.633,
+          "maxCompression": 0.657,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.047,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e16",
+          "maxTension": 0,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e17",
+          "maxTension": 0.824,
+          "maxCompression": 0.602,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.046,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e18",
+          "maxTension": 0.302,
+          "maxCompression": 1.411,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.077,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e19",
+          "maxTension": 0,
+          "maxCompression": 2.314,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.125,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e20",
+          "maxTension": 0,
+          "maxCompression": 2.355,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.13,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e21",
+          "maxTension": 0,
+          "maxCompression": 1.581,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.088,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e22",
+          "maxTension": 0.095,
+          "maxCompression": 1.588,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.087,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e23",
+          "maxTension": 0.192,
+          "maxCompression": 1.434,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.087,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e24",
+          "maxTension": 0,
+          "maxCompression": 1.445,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.088,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e25",
+          "maxTension": 0,
+          "maxCompression": 2.105,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.131,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e26",
+          "maxTension": 0,
+          "maxCompression": 2.257,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.125,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e27",
+          "maxTension": 0,
+          "maxCompression": 3.494,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.189,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e28",
+          "maxTension": 0,
+          "maxCompression": 3.555,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.193,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e29",
+          "maxTension": 0,
+          "maxCompression": 3.555,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.193,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e30",
+          "maxTension": 0,
+          "maxCompression": 3.357,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.19,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e31",
+          "maxTension": 0,
+          "maxCompression": 2.314,
+          "capacityTension": 5,
+          "capacityCompression": 5,
+          "utilizationRef": 0.125,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e32",
+          "maxTension": 3.331,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.184,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e33",
+          "maxTension": 3.209,
+          "maxCompression": 0.242,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.177,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e34",
+          "maxTension": 2.765,
+          "maxCompression": 0.925,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.152,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e35",
+          "maxTension": 2.384,
+          "maxCompression": 1.115,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.154,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e36",
+          "maxTension": 2.741,
+          "maxCompression": 0.475,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.179,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e37",
+          "maxTension": 2.978,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.185,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e38",
+          "maxTension": 3.192,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.177,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e39",
+          "maxTension": 1.936,
+          "maxCompression": 0.217,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.109,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e40",
+          "maxTension": 0.93,
+          "maxCompression": 0.895,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.095,
+          "governing": "buckling"
+        },
+        {
+          "id": "e41",
+          "maxTension": 0.851,
+          "maxCompression": 1.166,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.093,
+          "governing": "buckling"
+        },
+        {
+          "id": "e42",
+          "maxTension": 1.995,
+          "maxCompression": 0.426,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.108,
+          "governing": "member-strength"
+        },
+        {
+          "id": "e43",
+          "maxTension": 3.273,
+          "maxCompression": 0,
+          "capacityTension": 5,
+          "capacityCompression": 3.5,
+          "utilizationRef": 0.177,
+          "governing": "member-strength"
+        }
+      ],
+      "crossing": {
+        "status": "complete",
+        "level": 6,
+        "passedVehicleIds": [
+          "mini",
+          "car",
+          "suv",
+          "bus",
+          "truck",
+          "dump"
+        ],
+        "failure": null
+      }
+    },
+    "history": []
+  },
+  "exampleMessages": [
+    {
+      "id": "budget-near",
+      "level": "hint",
+      "title": "재료가 거의 다 떨어졌어요",
+      "text": "남은 재료로 어디를 보강하는 게 가장 효과가 클까요?",
+      "trigger": "budget-near"
+    },
+    {
+      "id": "complete",
+      "level": "praise",
+      "title": "모든 차를 버텼어요!",
+      "text": "이제 재료를 줄여 볼까요? 어떤 막대를 빼도 버틸 수 있을지 예상해 보세요.",
+      "trigger": "complete"
+    }
+  ]
+}

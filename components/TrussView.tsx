@@ -1,41 +1,37 @@
 "use client";
-// 격자 위 트러스를 그린다. 편집 모드, 처진 모양(같은 배율), 지나가는 차, 처짐 한계선, 부러진 막대를 표시한다.
+// 격자 위 다리를 그린다: 편집, 처진 모양(같은 배율), 지나가는 차, 부러진 막대, 무너지는 장면.
 import { useState } from "react";
-import { GRID, barKey, normalizeBar, pointKey, type Bar } from "@/lib/bridge";
-import { DEFLECTION_LIMIT, crossingScale, type Vehicle } from "@/lib/vehicles";
+import { GRID, barKey, isAllowedBar, isDeckBar, normalizeBar, pointKey, type Bar } from "@/lib/bridge";
+import { crossingScale, type Vehicle } from "@/lib/vehicles";
 import VehicleShape from "./VehicleShape";
 
 const U = 80; // 격자 한 칸(px)
-const OX = 76;
-const OY = 214;
+const OX = 70;
+const TOP = 30;
+const OY = TOP + U * GRID.height; // 상판 높이
 const W = OX * 2 + U * GRID.width;
-const H = OY + 104;
-const MAX_DRAW = 1.6; // 그림에서 최대 이동량(칸)
+const H = OY + 120;
+const MAX_DRAW = 1.6; // 처짐 그림 최대 이동량(칸)
+const RIVER_Y = -1.35; // 무너진 다리가 떨어지는 강물 높이(칸)
 
 const px = (x: number) => OX + U * x;
 const py = (y: number) => OY - U * y;
 
-/** 절점 이름 → 이동량(격자 단위, 실제 값) */
 export type DispMap = Map<string, { ux: number; uy: number }>;
 
 export interface TrussViewProps {
   bars: Bar[];
-  disp?: DispMap | null; // 있으면 처진 모양을 겹쳐 그림
+  disp?: DispMap | null;
   vehicle?: { v: Vehicle; frontX: number } | null;
-  brokenMember?: number | null; // bars 배열의 순번
-  sagFail?: boolean;
-  showLimit?: boolean;
-  unstableText?: string | null;
+  brokenMember?: number | null; // bars 배열 순번
+  collapseT?: number; // 0~1: 무너지는 정도
   editable?: boolean;
   onToggleBar?: (bar: Bar) => void;
-  markable?: boolean;
-  mark?: string | null;
-  onMark?: (point: string) => void;
-  highlightAdded?: Bar[];
-  highlightRemoved?: Bar[];
-  label?: string;
-  tone?: "a" | "b" | "plain";
-  caption?: React.ReactNode;
+  canAdd?: (bar: Bar) => boolean;
+  label?: React.ReactNode;
+  compact?: boolean; // 여러 다리를 한 화면에 놓을 때
+  dim?: boolean;
+  highlight?: number[]; // AI 구조대가 가리키는 막대(bars 순번)
 }
 
 export default function TrussView({
@@ -43,26 +39,26 @@ export default function TrussView({
   disp,
   vehicle,
   brokenMember = null,
-  sagFail,
-  showLimit,
-  unstableText,
+  collapseT = 0,
   editable,
   onToggleBar,
-  markable,
-  mark,
-  onMark,
-  highlightAdded = [],
-  highlightRemoved = [],
+  canAdd,
   label,
-  tone = "plain",
-  caption,
+  compact,
+  dim,
+  highlight = [],
 }: TrussViewProps) {
   const [sel, setSel] = useState<[number, number] | null>(null);
   const scale = crossingScale();
 
-  // 그림용 이동량 (배율 적용, 너무 크면 줄임)
+  // 무너질 때 점마다 떨어지는 양 (가운데일수록 많이, 양 끝 지지점은 고정)
+  const drop = (x: number) => {
+    if (collapseT <= 0) return 0;
+    const w = Math.max(0, Math.sin((Math.PI * x) / GRID.width));
+    return 2.4 * collapseT * collapseT * (0.25 + w);
+  };
+
   const draw = new Map<string, { dx: number; dy: number }>();
-  let clipped = false;
   if (disp) {
     for (const [k, d] of disp) {
       let dx = d.ux * scale;
@@ -71,187 +67,166 @@ export default function TrussView({
       if (mag > MAX_DRAW) {
         dx *= MAX_DRAW / mag;
         dy *= MAX_DRAW / mag;
-        clipped = true;
       }
       draw.set(k, { dx, dy });
     }
   }
-  const shown = !!disp;
-  const at = (x: number, y: number) => {
+  const shown = !!disp || collapseT > 0;
+  const posOf = (x: number, y: number): [number, number] => {
     const d = draw.get(pointKey(x, y)) ?? { dx: 0, dy: 0 };
-    return [px(x + d.dx), py(y + d.dy)] as const;
+    const isSupport = y === 0 && (x === 0 || x === GRID.width);
+    let yy = y + d.dy - (isSupport ? 0 : drop(x));
+    yy = Math.max(yy, RIVER_Y);
+    return [px(x + d.dx), py(yy)];
   };
-  /** 상판 위 임의 x의 (처진) 높이 */
   const deckY = (x: number) => {
     if (x <= 0 || x >= GRID.width) return py(0);
     const i = Math.floor(x);
     const t = x - i;
-    const a = draw.get(pointKey(i, 0))?.dy ?? 0;
-    const b = draw.get(pointKey(i + 1, 0))?.dy ?? 0;
-    return py(a * (1 - t) + b * t);
+    const a = posOf(i, 0)[1];
+    const b = posOf(i + 1, 0)[1];
+    return a * (1 - t) + b * t;
   };
 
   const barSet = new Set(bars.map(barKey));
-  const addedSet = new Set(highlightAdded.map(barKey));
-  const limitY = py(-DEFLECTION_LIMIT * scale);
 
   function clickPoint(x: number, y: number) {
-    if (markable && onMark) {
-      onMark(pointKey(x, y));
-      return;
-    }
     if (!editable || !onToggleBar) return;
     if (!sel) return setSel([x, y]);
     const [sx, sy] = sel;
     if (sx === x && sy === y) return setSel(null);
-    if (Math.abs(sx - x) <= 1 && Math.abs(sy - y) <= 1) {
-      onToggleBar(normalizeBar([sx, sy, x, y]));
+    if (isAllowedBar(sx, sy, x, y)) {
+      const b = normalizeBar([sx, sy, x, y]);
+      if (!isDeckBar(b)) onToggleBar(b);
+      setSel(null);
+    } else {
+      setSel([x, y]);
     }
-    setSel([x, y]);
   }
 
-  const accent = tone === "a" ? "var(--tone-a)" : tone === "b" ? "var(--tone-b)" : "var(--ink)";
-
   return (
-    <figure className="truss-figure">
-      {label && (
-        <figcaption className="truss-label" style={{ color: accent }}>
-          {label}
-        </figcaption>
-      )}
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none touch-manipulation" role="img" aria-label={label ?? "트러스 교량"}>
-        {/* 강과 양쪽 도로 */}
-        <path
-          d={`M ${px(0) + 10} ${OY + 86} Q ${px(GRID.width / 2)} ${OY + 100} ${px(GRID.width) - 10} ${OY + 86}`}
-          fill="none" stroke="var(--water)" strokeWidth={3} strokeDasharray="10 8" opacity={0.55}
-        />
-        <g fill="var(--road)">
-          <rect x={0} y={py(0) + 22} width={px(0) - 6} height={OY + 104 - (py(0) + 22)} />
-          <rect x={px(GRID.width) + 6} y={py(0) + 22} width={W - px(GRID.width) - 6} height={OY + 104 - (py(0) + 22)} />
+    <figure className={`truss-figure ${dim ? "opacity-60" : ""}`}>
+      {label && <figcaption className="truss-label">{label}</figcaption>}
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none touch-manipulation" role="img" aria-label="교량 그림">
+        {/* 강 */}
+        <rect x={px(0)} y={py(RIVER_Y) - 6} width={U * GRID.width} height={H - py(RIVER_Y) + 6} fill="var(--water-fill)" />
+        <path d={`M ${px(0)} ${py(RIVER_Y) - 6} q 40 -8 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0`} fill="none" stroke="var(--water)" strokeWidth={2} />
+        {/* 양쪽 땅과 도로 */}
+        <g fill="var(--ground)" stroke="var(--ink)" strokeWidth={2}>
+          <path d={`M 0 ${py(0) + 4} H ${px(0) + 4} L ${px(0) - 18} ${H} H 0 Z`} />
+          <path d={`M ${W} ${py(0) + 4} H ${px(GRID.width) - 4} L ${px(GRID.width) + 18} ${H} H ${W} Z`} />
         </g>
-        <g stroke="var(--ink)" strokeWidth={2}>
-          <line x1={0} y1={py(0)} x2={px(0)} y2={py(0)} strokeWidth={3} />
-          <line x1={px(GRID.width)} y1={py(0)} x2={W} y2={py(0)} strokeWidth={3} />
+        <g stroke="var(--road)" strokeWidth={6} strokeLinecap="round">
+          <line x1={0} y1={py(0)} x2={px(0)} y2={py(0)} />
+          <line x1={px(GRID.width)} y1={py(0)} x2={W} y2={py(0)} />
         </g>
-        {/* 지지대: 왼쪽 핀, 오른쪽 롤러 */}
-        <g stroke="var(--ink)" strokeWidth={2} fill="var(--paper-2)">
-          <path d={`M ${px(0)} ${py(0)} l -13 22 h 26 z`} />
-          <path d={`M ${px(GRID.width)} ${py(0)} l -13 18 h 26 z`} />
-          <circle cx={px(GRID.width) - 7} cy={py(0) + 22} r={3.5} />
-          <circle cx={px(GRID.width) + 7} cy={py(0) + 22} r={3.5} />
-        </g>
-
-        {/* 처짐 한계선 */}
-        {showLimit && (
-          <g>
-            <line
-              x1={px(0.4)} y1={limitY} x2={px(GRID.width - 0.4)} y2={limitY}
-              stroke={sagFail ? "var(--deflect)" : "var(--ink-soft)"} strokeWidth={sagFail ? 2.5 : 1.5} strokeDasharray="3 5"
-            />
-            <text x={px(GRID.width - 0.4)} y={limitY + 14} fontSize={11} textAnchor="end" fill={sagFail ? "var(--deflect)" : "var(--ink-soft)"}>
-              처짐 한계선
-            </text>
-          </g>
-        )}
 
         {/* 격자점 */}
-        {Array.from({ length: GRID.width + 1 }).flatMap((_, x) =>
-          Array.from({ length: GRID.height + 1 }).map((__, y) => (
-            <circle key={`g${x}${y}`} cx={px(x)} cy={py(y)} r={2.5} fill="var(--grid)" />
-          )),
-        )}
+        {!compact &&
+          Array.from({ length: GRID.width + 1 }).flatMap((_, x) =>
+            Array.from({ length: GRID.height + 1 }).map((__, y) => (
+              <circle key={`g${x}${y}`} cx={px(x)} cy={py(y)} r={editable ? 4 : 2.5} fill="var(--grid)" />
+            )),
+          )}
 
-        {/* 지워진 막대(수정 전) */}
-        {highlightRemoved.map((b) => {
-          const [x1, y1, x2, y2] = b;
-          return (
-            <line key={`rm-${barKey(b)}`} x1={px(x1)} y1={py(y1)} x2={px(x2)} y2={py(y2)}
-              stroke="var(--removed)" strokeWidth={5} strokeDasharray="4 6" strokeLinecap="round" />
-          );
-        })}
-
-        {/* 원래 모양 (처진 모양이 있으면 흐린 점선) */}
-        {bars.map((b) => {
-          const [x1, y1, x2, y2] = normalizeBar(b);
-          const isNew = addedSet.has(barKey(b));
-          return (
-            <line key={`b-${barKey(b)}`} x1={px(x1)} y1={py(y1)} x2={px(x2)} y2={py(y2)}
-              stroke={isNew ? "var(--added)" : "var(--pasta)"}
-              strokeWidth={shown ? 3 : 6} strokeLinecap="round"
-              strokeDasharray={shown ? "5 5" : undefined} opacity={shown ? 0.45 : 1} />
-          );
-        })}
-
-        {/* 처진 모양 */}
+        {/* 원래 모양 (처짐이 보일 때는 흐린 점선) */}
         {shown &&
-          bars.map((b, i) => {
+          bars.map((b) => {
             const [x1, y1, x2, y2] = normalizeBar(b);
-            const [ax, ay] = at(x1, y1);
-            const [bx, by] = at(x2, y2);
-            const broken = brokenMember === i;
-            if (broken) {
-              const mx = (ax + bx) / 2;
-              const my = (ay + by) / 2;
-              return (
-                <g key={`d-${barKey(b)}`}>
-                  <line x1={ax} y1={ay} x2={mx - (bx - ax) * 0.08} y2={my - (by - ay) * 0.08} stroke="var(--deflect)" strokeWidth={5} strokeLinecap="round" />
-                  <line x1={mx + (bx - ax) * 0.08} y1={my + (by - ay) * 0.08} x2={bx} y2={by} stroke="var(--deflect)" strokeWidth={5} strokeLinecap="round" />
-                  <g transform={`translate(${mx} ${my})`} stroke="var(--ink)" strokeWidth={3} strokeLinecap="round">
-                    <line x1={-8} y1={-8} x2={8} y2={8} />
-                    <line x1={8} y1={-8} x2={-8} y2={8} />
-                  </g>
-                  <circle cx={mx} cy={my} r={16} fill="none" stroke="var(--deflect)" strokeWidth={2} strokeDasharray="3 3" />
-                </g>
-              );
-            }
             return (
-              <line key={`d-${barKey(b)}`} x1={ax} y1={ay} x2={bx} y2={by}
-                stroke="var(--deflect)" strokeWidth={4} strokeLinecap="round" />
+              <line key={`o-${barKey(b)}`} x1={px(x1)} y1={py(y1)} x2={px(x2)} y2={py(y2)}
+                stroke="var(--member-ghost)" strokeWidth={3} strokeDasharray="5 6" strokeLinecap="round" />
             );
           })}
 
-        {/* 지나가는 차 */}
-        {vehicle && <VehicleShape v={vehicle.v} frontX={vehicle.frontX} px={px} deckY={deckY} unit={U} />}
-
-        {/* 학생이 표시한 곳 */}
-        {mark && (() => {
-          const [x, y] = mark.split(",").map(Number);
+        {/* AI 구조대 강조 */}
+        {highlight.map((i) => {
+          const b = bars[i];
+          if (!b) return null;
+          const [x1, y1, x2, y2] = normalizeBar(b);
+          const [ax, ay] = shown ? posOf(x1, y1) : [px(x1), py(y1)];
+          const [bx, by] = shown ? posOf(x2, y2) : [px(x2), py(y2)];
           return (
-            <g transform={`translate(${px(x)} ${py(y) + 10})`}>
-              <line x1={0} y1={0} x2={0} y2={34} stroke="var(--ink)" strokeWidth={2} />
-              <path d="M 0 0 l 18 6 l -18 6 z" fill="var(--flag)" stroke="var(--ink)" strokeWidth={1.5} />
-              <text x={4} y={48} fontSize={12} fill="var(--ink)" textAnchor="middle">우리 표시</text>
-            </g>
+            <line key={`hl-${i}`} x1={ax} y1={ay} x2={bx} y2={by} stroke="var(--rescue)" strokeWidth={22} strokeLinecap="round" opacity={0.45}>
+              <animate attributeName="opacity" values="0.15;0.6;0.15" dur="1.4s" repeatCount="indefinite" />
+            </line>
           );
-        })()}
+        })}
 
-        {/* 클릭 영역 */}
-        {(editable || markable) &&
+        {/* 막대 */}
+        {bars.map((b, i) => {
+          const [x1, y1, x2, y2] = normalizeBar(b);
+          const [ax, ay] = shown ? posOf(x1, y1) : [px(x1), py(y1)];
+          const [bx, by] = shown ? posOf(x2, y2) : [px(x2), py(y2)];
+          const deck = isDeckBar(b);
+          const color = deck ? "var(--deck)" : shown ? "var(--member-loaded)" : "var(--member)";
+          if (brokenMember === i) {
+            const gap = 0.12 + collapseT * 0.25;
+            const mx = (ax + bx) / 2;
+            const my = (ay + by) / 2;
+            return (
+              <g key={`b-${barKey(b)}`}>
+                <line x1={ax} y1={ay} x2={mx - (bx - ax) * gap} y2={my - (by - ay) * gap + collapseT * 18} stroke="var(--danger)" strokeWidth={7} strokeLinecap="round" />
+                <line x1={mx + (bx - ax) * gap} y1={my + (by - ay) * gap + collapseT * 18} x2={bx} y2={by} stroke="var(--danger)" strokeWidth={7} strokeLinecap="round" />
+                <g transform={`translate(${mx} ${my - 4})`}>
+                  <path d="M -14 -14 L 14 14 M 14 -14 L -14 14" stroke="var(--ink)" strokeWidth={5} strokeLinecap="round" />
+                  <circle r={22} fill="none" stroke="var(--danger)" strokeWidth={3} />
+                </g>
+              </g>
+            );
+          }
+          return (
+            <line key={`b-${barKey(b)}`} x1={ax} y1={ay} x2={bx} y2={by}
+              stroke={color} strokeWidth={deck ? 10 : 7} strokeLinecap="round" />
+          );
+        })}
+
+        {/* 지지대: 왼쪽 고정, 오른쪽 굴림 */}
+        <g stroke="var(--ink)" strokeWidth={2.5} fill="var(--paper-2)">
+          <path d={`M ${px(0)} ${py(0)} l -15 26 h 30 z`} />
+          <path d={`M ${px(GRID.width)} ${py(0)} l -15 20 h 30 z`} />
+          <circle cx={px(GRID.width) - 8} cy={py(0) + 26} r={4.5} />
+          <circle cx={px(GRID.width) + 8} cy={py(0) + 26} r={4.5} />
+        </g>
+
+        {/* 차 */}
+        {vehicle && (
+          <g transform={collapseT > 0 ? `rotate(${collapseT * 18} ${px(vehicle.frontX)} ${deckY(vehicle.frontX)})` : undefined}>
+            <VehicleShape v={vehicle.v} frontX={vehicle.frontX} px={px} deckY={deckY} unit={U} />
+          </g>
+        )}
+
+        {collapseT > 0.3 && (
+          <g opacity={Math.min(1, (collapseT - 0.3) * 2)}>
+            <rect x={W / 2 - 120} y={TOP + 6} width={240} height={50} rx={10} fill="var(--danger)" />
+            <text x={W / 2} y={TOP + 40} textAnchor="middle" fontSize={26} fontWeight={900} fill="#fff">무너졌어요!</text>
+          </g>
+        )}
+
+        {/* 편집: 점 누르기 */}
+        {editable &&
           Array.from({ length: GRID.width + 1 }).flatMap((_, x) =>
             Array.from({ length: GRID.height + 1 }).map((__, y) => {
               const isSel = sel && sel[0] === x && sel[1] === y;
-              const near = !markable && sel && !isSel && Math.abs(sel[0] - x) <= 1 && Math.abs(sel[1] - y) <= 1;
-              const willRemove = near && barSet.has(barKey([sel![0], sel![1], x, y]));
+              const target = sel && !isSel && isAllowedBar(sel[0], sel[1], x, y);
+              const b = target ? normalizeBar([sel![0], sel![1], x, y]) : null;
+              const exists = b && barSet.has(barKey(b));
+              const deck = b && isDeckBar(b);
+              const addable = b && !exists && !deck && (!canAdd || canAdd(b));
               return (
                 <g key={`h${x}${y}`} onClick={() => clickPoint(x, y)} className="cursor-pointer">
-                  <circle cx={px(x)} cy={py(y)} r={20} fill="transparent" />
-                  {isSel && !markable && <circle cx={px(x)} cy={py(y)} r={11} fill="none" stroke="var(--ink)" strokeWidth={3} />}
-                  {near && (
-                    <circle cx={px(x)} cy={py(y)} r={7} fill={willRemove ? "var(--removed)" : "var(--added)"} opacity={0.5} />
+                  <circle cx={px(x)} cy={py(y)} r={24} fill="transparent" />
+                  {isSel && <circle cx={px(x)} cy={py(y)} r={13} fill="var(--select)" opacity={0.35} stroke="var(--ink)" strokeWidth={3} />}
+                  {target && !deck && (exists || addable) && (
+                    <circle cx={px(x)} cy={py(y)} r={9} fill={exists ? "var(--danger)" : "var(--ok)"} opacity={0.6} />
                   )}
                 </g>
               );
             }),
           )}
       </svg>
-      {unstableText && (
-        <p className="note note-warn">
-          구조가 흔들려서 차가 건널 수 없어요. 삼각형이 되도록 막대를 확인해 볼까요?
-          <span className="block text-xs opacity-70 mt-1">({unstableText})</span>
-        </p>
-      )}
-      {clipped && <p className="note">너무 많이 처져서 그림을 일부 줄여서 그렸어요.</p>}
-      {caption}
     </figure>
   );
 }
+
+export const TRUSS_VIEW_SIZE = { W, H };

@@ -2,7 +2,7 @@
 import { solveTruss } from "./solver/solve";
 import type { SolveResult, TrussModel, TrussNode } from "./solver/types";
 
-export const GRID = { width: 6, height: 2 } as const; // x: 0~6, y: 0~2 (y=0이 다리 상판)
+export const GRID = { width: 6, height: 3 } as const; // x: 0~6, y: 0~3 (y=0이 다리 상판)
 
 export type LoadCase = "vehicle" | "center" | "spread";
 
@@ -11,7 +11,10 @@ export interface Conditions {
   maxMembers: number; // 사용할 수 있는 막대 수 (같은 재료 조건)
 }
 
-export const DEFAULT_CONDITIONS: Conditions = { loadCase: "center", maxMembers: 21 };
+export const DEFAULT_CONDITIONS: Conditions = { loadCase: "center", maxMembers: 999 };
+
+/** 기본 재료 예산 (상판을 뺀, 학생이 놓는 막대 길이의 합. 격자 1칸 = 1) */
+export const DEFAULT_MATERIAL_BUDGET = 44;
 
 export const LOAD_CASE_LABEL: Record<LoadCase, string> = {
   vehicle: "차량 통과 시험 (경차 → 덤프트럭)",
@@ -34,6 +37,32 @@ export function normalizeBar(b: Bar): Bar {
   return [x2, y2, x1, y1];
 }
 export const barKey = (b: Bar) => normalizeBar(b).join(",");
+
+export function barLength(b: Bar): number {
+  return Math.hypot(b[2] - b[0], b[3] - b[1]);
+}
+
+/** 놓을 수 있는 막대: 가로·세로·대각선 1칸, 그리고 (2,1)·(1,2) 방향의 긴 막대.
+ *  다른 격자점을 지나치는 막대(예: 가로 2칸)는 그 점과 연결이 모호해서 허용하지 않는다. */
+export function isAllowedBar(x1: number, y1: number, x2: number, y2: number): boolean {
+  const dx = Math.abs(x2 - x1);
+  const dy = Math.abs(y2 - y1);
+  if (dx === 0 && dy === 0) return false;
+  if (dx > 2 || dy > 2) return false;
+  if (dx === 2 && dy !== 1) return false;
+  if (dy === 2 && dx !== 1) return false;
+  return x1 >= 0 && x2 >= 0 && x1 <= GRID.width && x2 <= GRID.width && y1 >= 0 && y2 >= 0 && y1 <= GRID.height && y2 <= GRID.height;
+}
+
+/** 상판 막대 (처음부터 놓여 있고 뺄 수 없음) */
+export const DECK_BARS: Bar[] = Array.from({ length: GRID.width }, (_, i) => [i, 0, i + 1, 0] as Bar);
+const deckKeys = new Set(DECK_BARS.map((b) => b.join(",")));
+export const isDeckBar = (b: Bar) => deckKeys.has(normalizeBar(b).join(","));
+
+/** 학생이 쓴 재료 = 상판을 뺀 막대 길이의 합 */
+export function materialUsed(d: Design): number {
+  return d.bars.filter((b) => !isDeckBar(b)).reduce((s, b) => s + barLength(b), 0);
+}
 
 /** 상판 점(y=0)은 항상 존재한다. */
 export function deckPoints(): [number, number][] {
@@ -75,7 +104,7 @@ export function runDesign(d: Design, c: Conditions): SolveResult {
   return solveTruss(toModel(d, c));
 }
 
-// ---------------- 기본 도안 (모두 막대 21개) ----------------
+// ---------------- 참고용 예시 설계 (화면에는 나오지 않음: 그림 배율 기준·테스트용) ----------------
 const chordsAndVerticals: Bar[] = [
   // 아래 현(상판) 6개
   ...Array.from({ length: 6 }, (_, i) => [i, 0, i + 1, 0] as Bar),

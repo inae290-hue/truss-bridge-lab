@@ -1,0 +1,328 @@
+{
+  "title": "네모 칸만 있는 다리",
+  "note": "openPanels 4개. 흔들림(mechanism).",
+  "snapshot": {
+    "schema": "bridge-lab/1",
+    "stage": "design",
+    "createdAt": "2026-12-11T10:00:00.000Z",
+    "group": {
+      "label": "3모둠"
+    },
+    "design": {
+      "grid": {
+        "width": 6,
+        "height": 3
+      },
+      "nodes": [
+        {
+          "id": "0,0",
+          "position": [
+            0,
+            0
+          ],
+          "kind": "support"
+        },
+        {
+          "id": "1,0",
+          "position": [
+            1,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "2,0",
+          "position": [
+            2,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "3,0",
+          "position": [
+            3,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "4,0",
+          "position": [
+            4,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "5,0",
+          "position": [
+            5,
+            0
+          ],
+          "kind": "deck"
+        },
+        {
+          "id": "6,0",
+          "position": [
+            6,
+            0
+          ],
+          "kind": "support"
+        },
+        {
+          "id": "1,1",
+          "position": [
+            1,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "2,1",
+          "position": [
+            2,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "3,1",
+          "position": [
+            3,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "4,1",
+          "position": [
+            4,
+            1
+          ],
+          "kind": "drawing"
+        },
+        {
+          "id": "5,1",
+          "position": [
+            5,
+            1
+          ],
+          "kind": "drawing"
+        }
+      ],
+      "elements": [
+        {
+          "id": "e0",
+          "nodeI": "0,0",
+          "nodeJ": "1,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e1",
+          "nodeI": "1,0",
+          "nodeJ": "2,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e2",
+          "nodeI": "2,0",
+          "nodeJ": "3,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e3",
+          "nodeI": "3,0",
+          "nodeJ": "4,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e4",
+          "nodeI": "4,0",
+          "nodeJ": "5,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e5",
+          "nodeI": "5,0",
+          "nodeJ": "6,0",
+          "kind": "deck",
+          "length": 1
+        },
+        {
+          "id": "e6",
+          "nodeI": "1,0",
+          "nodeJ": "1,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e7",
+          "nodeI": "2,0",
+          "nodeJ": "2,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e8",
+          "nodeI": "3,0",
+          "nodeJ": "3,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e9",
+          "nodeI": "4,0",
+          "nodeJ": "4,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e10",
+          "nodeI": "5,0",
+          "nodeJ": "5,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e11",
+          "nodeI": "1,1",
+          "nodeJ": "2,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e12",
+          "nodeI": "2,1",
+          "nodeJ": "3,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e13",
+          "nodeI": "3,1",
+          "nodeJ": "4,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e14",
+          "nodeI": "4,1",
+          "nodeJ": "5,1",
+          "kind": "drawn",
+          "length": 1
+        },
+        {
+          "id": "e15",
+          "nodeI": "0,0",
+          "nodeJ": "1,1",
+          "kind": "drawn",
+          "length": 1.414
+        },
+        {
+          "id": "e16",
+          "nodeI": "5,1",
+          "nodeJ": "6,0",
+          "kind": "drawn",
+          "length": 1.414
+        }
+      ],
+      "supports": [
+        {
+          "nodeId": "0,0",
+          "type": "pin"
+        },
+        {
+          "nodeId": "6,0",
+          "type": "roller"
+        }
+      ],
+      "materialUsed": 11.828,
+      "materialBudget": 44,
+      "reason": "튼튼해 보이게 네모로 만들었다"
+    },
+    "analysis": {
+      "status": "unstable",
+      "unstableReason": "too-few-members",
+      "openPanels": [
+        {
+          "elementIds": [
+            "e1",
+            "e7",
+            "e11",
+            "e6"
+          ]
+        },
+        {
+          "elementIds": [
+            "e2",
+            "e8",
+            "e12",
+            "e7"
+          ]
+        },
+        {
+          "elementIds": [
+            "e3",
+            "e9",
+            "e13",
+            "e8"
+          ]
+        },
+        {
+          "elementIds": [
+            "e4",
+            "e10",
+            "e14",
+            "e9"
+          ]
+        }
+      ],
+      "danglingElementIds": [],
+      "referenceVehicleId": "car",
+      "maxDeflection": null,
+      "elements": [],
+      "crossing": {
+        "status": "unstable",
+        "level": 0,
+        "passedVehicleIds": [],
+        "failure": null
+      }
+    },
+    "history": []
+  },
+  "exampleMessages": [
+    {
+      "id": "open-panel",
+      "level": "warning",
+      "title": "흔들리는 네모 칸이 있어요",
+      "text": "네 변으로만 된 칸은 옆으로 밀면 찌그러져요. 이 칸이 모양을 지키려면 무엇이 필요할까요?",
+      "targets": {
+        "elementIds": [
+          "e1",
+          "e7",
+          "e11",
+          "e6",
+          "e2",
+          "e8",
+          "e12",
+          "e7",
+          "e3",
+          "e9",
+          "e13",
+          "e8",
+          "e4",
+          "e10",
+          "e14",
+          "e9"
+        ]
+      },
+      "trigger": "open-panel"
+    }
+  ]
+}

@@ -6,18 +6,16 @@
 // 3) 선형 탄성이므로 여러 바퀴의 효과는 더하면 된다(중첩). → 직접 다시 푼 값과 같음을 테스트로 확인.
 // 4) 막대 강도: 당김(인장)은 TENSION_LIMIT까지, 누름(압축)은 막대가 길수록 쉽게 휘어 꺾인다(좌굴).
 //    압축 한계 = min(TENSION_LIMIT, BUCKLING_K / L²)  ← 오일러 좌굴처럼 길이 제곱에 반비례
-// 5) 차가 지나가는 동안 어느 막대라도 한계를 넘으면 "막대가 부러짐",
-//    어느 점이라도 DEFLECTION_LIMIT보다 많이 내려가면 "너무 많이 내려앉음"으로 그 차는 통과 실패.
+// 5) 차가 지나가는 동안 어느 막대라도 한계를 넘으면 다리가 무너진다.
+//    당기는 막대가 끊어지면 member-strength, 누르는 긴 막대가 휘어 꺾이면 buckling (drawone과 같은 이름).
 //
 // 모든 값은 상대 단위다. 실제 스파게티의 강도를 재현하는 것이 아니라, 설계끼리 비교하기 위한 이상화된 모델이다.
 
 import { GRID, pointKey, toModel, TEMPLATES, DEFAULT_CONDITIONS, type Comparison, type Design } from "./bridge";
 import { solveTruss } from "./solver/solve";
 
-export const TENSION_LIMIT = 8.5;
-export const BUCKLING_K = 14;
-/** 처짐 한계: 지나가는 동안 어느 점이라도 이만큼 넘게 내려가면 위험해서 통과 실패 */
-export const DEFLECTION_LIMIT = 47;
+export const TENSION_LIMIT = 5;
+export const BUCKLING_K = 7;
 
 export interface Vehicle {
   id: string;
@@ -29,10 +27,10 @@ export interface Vehicle {
 
 export const VEHICLES: Vehicle[] = [
   { id: "mini", name: "경차", weight: 1.0, length: 0.7, axles: [{ offset: 0, share: 0.5 }, { offset: 0.45, share: 0.5 }] },
-  { id: "car", name: "승용차", weight: 1.5, length: 0.85, axles: [{ offset: 0, share: 0.48 }, { offset: 0.55, share: 0.52 }] },
-  { id: "suv", name: "SUV", weight: 2.1, length: 0.95, axles: [{ offset: 0, share: 0.47 }, { offset: 0.6, share: 0.53 }] },
-  { id: "bus", name: "버스", weight: 3.0, length: 1.5, axles: [{ offset: 0, share: 0.4 }, { offset: 1.15, share: 0.6 }] },
-  { id: "truck", name: "트럭", weight: 4.2, length: 1.3, axles: [{ offset: 0, share: 0.3 }, { offset: 0.95, share: 0.7 }] },
+  { id: "car", name: "승용차", weight: 1.6, length: 0.85, axles: [{ offset: 0, share: 0.48 }, { offset: 0.55, share: 0.52 }] },
+  { id: "suv", name: "SUV", weight: 2.4, length: 0.95, axles: [{ offset: 0, share: 0.47 }, { offset: 0.6, share: 0.53 }] },
+  { id: "bus", name: "버스", weight: 3.3, length: 1.5, axles: [{ offset: 0, share: 0.4 }, { offset: 1.15, share: 0.6 }] },
+  { id: "truck", name: "트럭", weight: 4.5, length: 1.3, axles: [{ offset: 0, share: 0.3 }, { offset: 0.95, share: 0.7 }] },
   { id: "dump", name: "덤프트럭", weight: 6.0, length: 1.45, axles: [{ offset: 0, share: 0.25 }, { offset: 0.8, share: 0.375 }, { offset: 1.1, share: 0.375 }] },
 ];
 
@@ -59,28 +57,54 @@ export type CrossingSetup =
   | { stable: true; inf: Influence };
 
 /** 설계 하나의 영향선을 구한다. 불안정하면 stable:false */
+/** 한쪽 끝만 연결된(매달린) 막대 순번. 매달린 막대를 빼면 또 매달리는 막대가 생길 수 있어 반복한다.
+ *  매달린 막대는 힘을 전하지 않으므로 계산에서 빼지만, 그림과 AI 구조대 경고에는 남긴다. */
+export function danglingMembers(bars: Design["bars"]): Set<number> {
+  const out = new Set<number>();
+  const fixed = new Set<string>([pointKey(0, 0), pointKey(GRID.width, 0)]);
+  for (let x = 0; x <= GRID.width; x++) fixed.add(pointKey(x, 0)); // 상판 점은 상판 막대로 항상 연결
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const deg = new Map<string, number>();
+    bars.forEach((b, i) => {
+      if (out.has(i)) return;
+      for (const k of [pointKey(b[0], b[1]), pointKey(b[2], b[3])]) deg.set(k, (deg.get(k) ?? 0) + 1);
+    });
+    bars.forEach((b, i) => {
+      if (out.has(i)) return;
+      const a = pointKey(b[0], b[1]);
+      const c = pointKey(b[2], b[3]);
+      if ((deg.get(a) === 1 && !fixed.has(a)) || (deg.get(c) === 1 && !fixed.has(c))) {
+        out.add(i);
+        changed = true;
+      }
+    });
+  }
+  return out;
+}
+
 export function prepareCrossing(design: Design): CrossingSetup {
-  const base = toModel(design, DEFAULT_CONDITIONS);
+  const dangling = danglingMembers(design.bars);
+  const activeIdx = design.bars.map((_, i) => i).filter((i) => !dangling.has(i));
+  const base = toModel({ bars: activeIdx.map((i) => design.bars[i]) }, DEFAULT_CONDITIONS);
   const n = GRID.width;
   const uy: number[][] = [];
   const ux: number[][] = [];
   const force: number[][] = [];
   let nodeIds: string[] = [];
-  let memberLengths: number[] = [];
   for (let x = 0; x <= n; x++) {
     const r = solveTruss({ ...base, loads: [{ node: pointKey(x, 0), fx: 0, fy: -1 }] });
     if (!r.stable) return { stable: false, reason: r.detail ?? "구조가 흔들려요" };
     nodeIds = r.displacements.map((d) => d.node);
     uy.push(r.displacements.map((d) => d.uy));
     ux.push(r.displacements.map((d) => d.ux));
-    force.push(r.memberForces.map((f) => f.force));
+    // 막대 힘은 원래 bars 순번에 맞춰 펼친다 (매달린 막대 = 0)
+    const full = new Array<number>(design.bars.length).fill(0);
+    r.memberForces.forEach((f, k) => (full[activeIdx[k]] = f.force));
+    force.push(full);
   }
-  const pos = new Map(base.nodes.map((nd) => [nd.id, nd]));
-  memberLengths = base.members.map((m) => {
-    const a = pos.get(m.a)!;
-    const b = pos.get(m.b)!;
-    return Math.hypot(b.x - a.x, b.y - a.y);
-  });
+  const memberLengths = design.bars.map((b) => Math.hypot(b[2] - b[0], b[3] - b[1]));
   return { stable: true, inf: { nodeIds, memberLengths, uy, ux, force } };
 }
 
@@ -142,13 +166,19 @@ export function crossingPositions(vehicle: Vehicle): number[] {
   return out;
 }
 
+export type FailureKind = "member-strength" | "buckling";
+export const FAILURE_LABEL: Record<FailureKind, string> = {
+  "member-strength": "막대가 끊어졌어요",
+  buckling: "누르는 힘을 받던 막대가 휘어 꺾였어요",
+};
+
 export interface VehicleResult {
   vehicle: Vehicle;
   passed: boolean;
   maxDeflection: number; // 지나가는 동안 가장 많이 내려간 정도
   maxDeflectionNode: string;
   worstRatio: number; // 지나가는 동안 가장 위험했던 순간
-  breakAt?: { frontX: number; member: number; kind: "member" | "sag"; node?: string }; // 실패한 순간
+  breakAt?: { frontX: number; member: number; kind: FailureKind }; // 무너진 순간
 }
 
 export interface CrossingResult {
@@ -176,8 +206,12 @@ export function runVehicle(inf: Influence, v: Vehicle): VehicleResult {
       }
     });
     if (s.worstRatio > worst) worst = s.worstRatio;
-    if (!breakAt && s.worstRatio > 1) breakAt = { frontX: x, member: s.worstMember, kind: "member" };
-    if (!breakAt && maxDef > DEFLECTION_LIMIT) breakAt = { frontX: x, member: -1, kind: "sag", node: maxNode };
+    if (!breakAt && s.worstRatio > 1) {
+      const f = s.force[s.worstMember];
+      const L = inf.memberLengths[s.worstMember];
+      const kind: FailureKind = f < 0 && BUCKLING_K / (L * L) < TENSION_LIMIT ? "buckling" : "member-strength";
+      breakAt = { frontX: x, member: s.worstMember, kind };
+    }
   }
   return { vehicle: v, passed: !breakAt, maxDeflection: maxDef, maxDeflectionNode: maxNode, worstRatio: worst, breakAt };
 }
@@ -228,16 +262,17 @@ export function crossingDeflectionIndex(v: number): number {
 // ---------- 모둠 비교 순위 ----------
 export interface RankKey {
   level: number;
+  material: number;
   refDeflection: number | null;
-  members: number;
 }
-/** 순위: ① 더 무거운 차를 통과 ② 같으면 덜 처짐 ③ 같으면 막대가 적음 */
+/** 순위: ① 더 무거운 차까지 버팀 ② 같으면 재료를 적게 씀 ③ 같으면 덜 처짐 */
 export function compareRank(a: RankKey, b: RankKey): number {
   if (a.level !== b.level) return b.level - a.level;
+  if (Math.abs(a.material - b.material) > 0.05) return a.material - b.material;
   const da = a.refDeflection ?? Infinity;
   const db = b.refDeflection ?? Infinity;
   if (Math.abs(da - db) / Math.max(da, db, 1e-12) > 0.01) return da - db;
-  return a.members - b.members;
+  return 0;
 }
 
 // ---------- 두 설계의 차량 시험 비교 (AI 질문 분류에 사용) ----------

@@ -1,0 +1,58 @@
+[
+  {
+    "file": "01-deck-only.json",
+    "title": "아무것도 안 놓음",
+    "stage": "design",
+    "status": "unstable",
+    "level": 0,
+    "note": "설계 시작 직후. drawn 막대 0개, unstable."
+  },
+  {
+    "file": "02-square-panels.json",
+    "title": "네모 칸만 있는 다리",
+    "stage": "design",
+    "status": "unstable",
+    "level": 0,
+    "note": "openPanels 4개. 흔들림(mechanism)."
+  },
+  {
+    "file": "03-dangling-member.json",
+    "title": "한쪽만 붙은 막대",
+    "stage": "design",
+    "status": "stable",
+    "level": 4,
+    "note": "danglingElementIds 1개. 나머지는 안정."
+  },
+  {
+    "file": "04-long-compression.json",
+    "title": "누르는 긴 막대 사용",
+    "stage": "design",
+    "status": "stable",
+    "level": 3,
+    "note": "governing=buckling인 긴 막대가 가장 위험."
+  },
+  {
+    "file": "05-basic-truss-result.json",
+    "title": "기본 트러스, 시험 후",
+    "stage": "result",
+    "status": "stable",
+    "level": 4,
+    "note": "버스까지 통과, 트럭에서 무너짐(failure 포함)."
+  },
+  {
+    "file": "06-deep-complete-result.json",
+    "title": "깊게 잘 짠 다리, 시험 후",
+    "stage": "result",
+    "status": "stable",
+    "level": 6,
+    "note": "덤프트럭까지 완주. 재료 43칸."
+  },
+  {
+    "file": "07-over-budget.json",
+    "title": "재료 예산 초과",
+    "stage": "design",
+    "status": "stable",
+    "level": 6,
+    "note": "materialUsed > materialBudget. (시험에서는 실격 처리)"
+  }
+]

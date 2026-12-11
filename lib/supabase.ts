@@ -30,6 +30,11 @@ export interface ClassRow {
   load_case: "vehicle" | "center" | "spread";
   show_leaderboard: boolean;
   max_members: number;
+  stage: "lobby" | "design" | "present" | "test" | "result";
+  design_minutes: number;
+  design_ends_at: string | null;
+  material_budget: number;
+  present_index: number;
   ai_rules: string;
   created_at: string;
 }
